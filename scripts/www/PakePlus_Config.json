@@ -1,0 +1,5 @@
+{
+  "项目目录": "E:\\原D盘文件\\WorkBuddyWorkSpace\\bonny-sandbox",
+  "入口文件": "index.html",
+  "说明": "PakePlus 选择该目录作为本地 HTML 项目，入口为 index.html。打包时请排除 _archive/ 与 .workbuddy/ 目录。"
+}
