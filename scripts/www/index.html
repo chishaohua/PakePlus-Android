@@ -273,6 +273,57 @@ code.rpt-path{background:#f1f5f9;border-radius:6px;padding:1px 6px;font-size:12p
 .sync-lamp.st-syncing .lamp-dot{background:#eab308;box-shadow:0 0 0 3px rgba(234,179,8,.18);animation:lampPulse 1.2s infinite;}
 .sync-lamp.st-offline .lamp-dot{background:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.18);}
 @keyframes lampPulse{0%,100%{opacity:1;}50%{opacity:.35;}}
+
+/* ===== 欠款管控台账 ===== */
+.ctl-card{border-left:4px solid #0b2b5c;}
+.ctl-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-bottom:12px;}
+.ctl-toolbar .ctl-field{display:flex;flex-direction:column;gap:4px;min-width:150px;}
+.ctl-toolbar .ctl-field label{font-size:12px;color:#475569;font-weight:600;}
+.ctl-toolbar .ctl-field input,.ctl-toolbar .ctl-field select{padding:7px 10px;font-size:13px;}
+.ctl-toolbar .ctl-field.grow{flex:1;min-width:220px;}
+.ctl-summary-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px;}
+.ctl-summary-card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px 16px;border-top:4px solid #64748b;}
+.ctl-summary-card.a{border-top-color:#dc2626;background:#fff7f7;}
+.ctl-summary-card.b1{border-top-color:#ea580c;background:#fffaf5;}
+.ctl-summary-card.b2{border-top-color:#d97706;background:#fffdf5;}
+.ctl-summary-card.c{border-top-color:#16a34a;background:#f7fdf9;}
+.ctl-summary-card .ctl-name{font-size:13px;font-weight:700;color:#334155;}
+.ctl-summary-card .ctl-num{font-size:25px;font-weight:800;color:#0b2b5c;margin-top:4px;}
+.ctl-summary-card .ctl-num small{font-size:12px;font-weight:500;color:#64748b;margin-left:4px;}
+.ctl-summary-card .ctl-debt{font-size:13px;color:#475569;margin-top:4px;}
+.ctl-query-box{background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;padding:14px 16px;margin-bottom:16px;}
+.ctl-query-row{display:grid;grid-template-columns:minmax(220px,1fr) auto;gap:10px;align-items:end;max-width:720px;}
+.ctl-query-row label{display:block;font-size:12px;font-weight:700;color:#3730a3;margin-bottom:5px;}
+.ctl-query-result{margin-top:12px;overflow-x:auto;}
+.ctl-query-result table{background:#fff;}
+.ctl-detail-table{min-width:2360px;}
+.ctl-detail-table th,.ctl-detail-table td{white-space:nowrap;}
+.ctl-detail-table td input,.ctl-detail-table td select{width:auto;min-width:90px;padding:5px 8px;font-size:12px;border-radius:7px;}
+.ctl-detail-table td input.ctl-auto{background:#f1f5f9;color:#0b2b5c;font-weight:600;}
+.ctl-detail-table td input.ctl-wide{min-width:150px;}
+.ctl-detail-table td input.ctl-date{min-width:140px;}
+.ctl-detail-table td:first-child,.ctl-detail-table th:first-child{position:sticky;left:0;z-index:3;background:#fff;}
+.ctl-detail-table th:first-child{z-index:6;background:#eef2ff;}
+.ctl-detail-table td:nth-child(2),.ctl-detail-table th:nth-child(2){position:sticky;left:52px;z-index:2;background:#fff;min-width:150px;}
+.ctl-detail-table th:nth-child(2){z-index:5;background:#eef2ff;}
+.ctl-detail-table tr:hover td:first-child,.ctl-detail-table tr:hover td:nth-child(2){background:#fef9c3;}
+.ctl-class-badge{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:700;white-space:nowrap;}
+.ctl-class-A{background:#fee2e2;color:#b91c1c;}
+.ctl-class-B1{background:#ffedd5;color:#c2410c;}
+.ctl-class-B2{background:#fef3c7;color:#b45309;}
+.ctl-class-C{background:#dcfce7;color:#15803d;}
+.ctl-progress{width:120px;height:9px;background:#e2e8f0;border-radius:20px;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:7px;}
+.ctl-progress i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#15803d);border-radius:20px;}
+.ctl-rules-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.ctl-rule-block{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:16px 18px;}
+.ctl-rule-block h4{color:#0b2b5c;font-size:14px;margin-bottom:10px;display:flex;align-items:center;gap:7px;}
+.ctl-rule-block ul{margin:0;padding-left:20px;color:#334155;font-size:13px;line-height:1.9;}
+.ctl-rule-block li{margin-bottom:5px;}
+.ctl-rule-block strong{color:#0b2b5c;}
+.ctl-rule-tag{display:inline-block;min-width:34px;text-align:center;padding:1px 8px;border-radius:6px;font-weight:700;margin-right:5px;}
+.ctl-empty{text-align:center;color:#94a3b8;padding:24px;}
+@media(max-width:900px){.ctl-summary-grid{grid-template-columns:repeat(3,1fr);}.ctl-rules-grid{grid-template-columns:1fr;}.ctl-query-row{grid-template-columns:1fr;}}
+@media(max-width:520px){.ctl-summary-grid{grid-template-columns:1fr 1fr;}.ctl-toolbar .ctl-field{min-width:100%;}}
 </style>
 </head>
 <body>
@@ -714,6 +765,103 @@ code.rpt-path{background:#f1f5f9;border-radius:6px;padding:1px 6px;font-size:12p
 </tr></thead><tbody id="debtBody"></tbody></table>
 </div>
 </div>
+
+<div class="card ctl-card">
+<h3><i class="fas fa-clipboard-list"></i> 管控台账（<span data-yr></span>年）</h3>
+<div class="perf-note" style="margin-bottom:14px;">客户、销售员、小组、欠款、当年销售/回款、月均销售和回款率由业务数据自动带出；本台账只需维护分类、客户类型及跟进信息，修改后自动保存。</div>
+<div class="sub-tabs ctl-tabs" role="tablist">
+  <button class="active" data-sub="ctl-summary"><i class="fas fa-chart-pie"></i> 管控汇总</button>
+  <button data-sub="ctl-detail"><i class="fas fa-table"></i> 管控明细</button>
+  <button data-sub="ctl-rules"><i class="fas fa-book-open"></i> 填表口径</button>
+</div>
+
+<div class="sub-panel active" id="sub-ctl-summary">
+  <div class="ctl-summary-grid" id="ctlCategoryCards"></div>
+  <div class="card" style="background:#fff;">
+    <h4><i class="fas fa-layer-group"></i> 四类管控汇总</h4>
+    <div class="table-scroll" style="max-height:none;">
+      <table><thead><tr><th>分类</th><th>管控户数</th><th>户数占比</th><th>欠款合计(万元)</th><th>欠款占比</th><th>管控动作</th></tr></thead><tbody id="ctlCategorySummaryBody"></tbody></table>
+    </div>
+  </div>
+  <div class="ctl-query-box">
+    <div class="ctl-query-row">
+      <div><label for="ctlSalesmanQuery">按销售员查询（输入姓名自动计算）</label><input type="text" id="ctlSalesmanQuery" list="ctlSalesmanList" placeholder="例如：池绍华" autocomplete="off" oninput="renderCtlSalespersonQuery()"></div>
+      <button class="btn outline" type="button" onclick="document.getElementById('ctlSalesmanQuery').value='';renderCtlSalespersonQuery();">清空</button>
+    </div>
+    <datalist id="ctlSalesmanList"></datalist>
+    <div class="ctl-query-result"><table><thead><tr><th>销售员</th><th>管控户数</th><th>A类</th><th>B类(B1+B2)</th><th>欠款合计(万元)</th><th>已填跟进</th><th>完成度</th></tr></thead><tbody id="ctlSalesmanQueryBody"></tbody></table></div>
+  </div>
+  <div class="card" style="background:#fff;">
+    <h4><i class="fas fa-users"></i> 销售员管控汇总</h4>
+    <div class="table-scroll" style="max-height:none;">
+      <table><thead><tr><th>销售员</th><th>小组</th><th>管控户数</th><th>A类</th><th>B1类</th><th>B2类</th><th>B类合计</th><th>欠款合计(万元)</th><th>已填跟进</th><th>完成度</th></tr></thead><tbody id="ctlSalesmanSummaryBody"></tbody></table>
+    </div>
+    <div class="rank-tip">完成度 = 已填写“跟进状态”的户数 ÷ 管控户数；“未跟进”也算已填，代表该项已维护。</div>
+  </div>
+</div>
+
+<div class="sub-panel" id="sub-ctl-detail">
+  <div class="ctl-toolbar">
+    <div class="ctl-field"><label>销售员</label><select id="ctlFilterSalesman" onchange="renderCtlDetail()"><option value="">全部</option></select></div>
+    <div class="ctl-field"><label>小组</label><select id="ctlFilterGroup" onchange="renderCtlDetail()"><option value="">全部</option></select></div>
+    <div class="ctl-field"><label>分类</label><select id="ctlFilterClass" onchange="renderCtlDetail()"><option value="">全部</option><option value="A">A</option><option value="B1">B1</option><option value="B2">B2</option><option value="C">C</option></select></div>
+    <div class="ctl-field"><label>跟进状态</label><select id="ctlFilterFollow" onchange="renderCtlDetail()"><option value="">全部</option><option value="未跟进">未跟进</option><option value="跟进中">跟进中</option><option value="已承诺">已承诺</option><option value="部分回款">部分回款</option><option value="已结清">已结清</option><option value="暂停/特殊">暂停/特殊</option></select></div>
+    <div class="ctl-field grow"><label>客户搜索</label><input type="text" id="ctlFilterKeyword" placeholder="输入客户名称" oninput="renderCtlDetail()"></div>
+    <button class="btn outline" type="button" onclick="resetCtlFilters()">清除筛选</button>
+  </div>
+  <div class="filter-summary" id="ctlDetailSummary"></div>
+  <div class="table-scroll">
+    <table class="ctl-detail-table"><thead><tr>
+      <th>#</th><th>客户</th><th>销售员</th><th>小组</th><th>欠款(万元)</th><th>当年销售(万元)</th><th>当年回款(万元)</th><th>月均销售(万元)</th><th>回款率</th>
+      <th>分类</th><th>客户类型</th><th>档案等级</th><th>账期约定</th><th>当前状态</th><th>跟进状态</th><th>承诺回款日期</th><th>备注</th>
+    </tr></thead><tbody id="ctlDetailBody"></tbody></table>
+  </div>
+  <div class="rank-tip">灰色字段由业务数据自动计算；分类和客户类型默认自动判定，可在下拉框中人工调整。文本字段修改或失焦后自动保存。</div>
+</div>
+
+<div class="sub-panel" id="sub-ctl-rules">
+  <div class="ctl-rules-grid">
+    <div class="ctl-rule-block">
+      <h4><i class="fas fa-sitemap"></i> 一、四类判定规则</h4>
+      <ul>
+        <li><span class="ctl-rule-tag ctl-class-A">A</span><strong>有欠款、无当年销售。</strong>停供清收，只催款、不发货。</li>
+        <li><span class="ctl-rule-tag ctl-class-B1">B1</span><strong>在供逾期。</strong>有欠款、有当年销售，且欠款金额超过“月均销售 × 逾期月数”。</li>
+        <li><span class="ctl-rule-tag ctl-class-B2">B2</span><strong>在供预警。</strong>有欠款、有当年销售，但未达到逾期线；包括回款率预警、欠款规模预警及账期内需关注客户。</li>
+        <li><span class="ctl-rule-tag ctl-class-C">C</span><strong>已结清 / 无欠款。</strong>欠款小于或等于 0，纳入正常维护。</li>
+      </ul>
+    </div>
+    <div class="ctl-rule-block">
+      <h4><i class="fas fa-calculator"></i> 二、欠款与回款率口径</h4>
+      <ul>
+        <li><strong>欠款（万元）</strong> = 期初欠款 + 累计订单销售额 − 累计回款额。</li>
+        <li><strong>当年销售（万元）</strong> = 本年订单销售额 − 本年退货金额。</li>
+        <li><strong>当年回款（万元）</strong> = 本年回款额 − 本年退货金额。</li>
+        <li><strong>月均销售（万元）</strong> = 当年销售 ÷ 当年有销售或回款记录的月份数；无记录时为 0。</li>
+        <li><strong>回款率</strong> = 当年回款 ÷ 当年销售 × 100%；当年销售为 0 时显示“—”。</li>
+      </ul>
+    </div>
+    <div class="ctl-rule-block">
+      <h4><i class="fas fa-pen-to-square"></i> 三、填表与维护建议</h4>
+      <ul>
+        <li>先维护“基础数据”的客户、销售员，以及“业务录入”的订单和回款；管控明细会自动生成并同步更新。</li>
+        <li>日常只需维护档案等级、账期约定、当前状态、跟进状态、承诺回款日期和备注。</li>
+        <li>分类默认“自动判定”；如确需人工调整，选择 A / B1 / B2 / C 后汇总按最终分类计算。</li>
+        <li>销售员汇总输入姓名即可自动计算；完成度以“跟进状态是否已填写”为准，不代表欠款是否收回。</li>
+        <li>A 类立即停供清收；B1 重点催收并严控新增账期；B2 按节点预警跟进；C 类正常维护。</li>
+      </ul>
+    </div>
+    <div class="ctl-rule-block">
+      <h4><i class="fas fa-cloud-arrow-up"></i> 四、保存与年度说明</h4>
+      <ul>
+        <li>台账修改后自动保存，并随工作台现有同步机制同步到其他终端。</li>
+        <li>业务数据变化后，欠款、销售、回款、分类和汇总自动重算，不需要手工计算。</li>
+        <li>台账按年度隔离；新建年度时继承档案等级、账期约定和当前状态，跟进状态、承诺日期及备注重置。</li>
+        <li>“已填跟进”统计的是跟进状态非空的客户；空白表示尚未维护，选“未跟进”也表示已经确认过当前状态。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+</div>
 </div>
 
 <!-- 板块8：报告中心（日报素材 / 客户档案库 / 计划汇总 / 报告生成 · 数据按年度隔离，档案跨年共享） -->
@@ -1045,6 +1193,7 @@ let data = {
   customers:[],
   products:JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)),
   orders:[], payments:[], returns:[],
+  controlLedger:[],
   attendance:{}, expenses:{},
   settings:{annualResin:2000,annualReceipt:5000,monthlyPlans:{}},
   _v:DATA_VERSION
@@ -1060,8 +1209,23 @@ let groupChart, monthChart, productChart, top10Chart;
 let attendanceChart, expenseChart, attExpCompareChart, expRatioChart, expRatioMonthChart;
 
 /* ==================== 工具函数（全部安全） ==================== */
-function getPwd(){let p=localStorage.getItem(PWD_KEY);if(!p){localStorage.setItem(PWD_KEY,'admin');p='admin';}return p;}
-function setPwd(p){localStorage.setItem(PWD_KEY,p);}
+/* 密码随 data 一起同步：权威来源为 data.settings.adminPassword，PWD_KEY 保留作降级兼容 */
+function getPwd(){
+  const syncP = (data && data.settings && data.settings.adminPassword) ? data.settings.adminPassword : null;
+  if(syncP) return syncP;
+  let p = null;
+  try{ p = localStorage.getItem(PWD_KEY); }catch(e){}
+  if(!p){ p = 'admin'; try{ localStorage.setItem(PWD_KEY, p); }catch(e){} }
+  return p;
+}
+function setPwd(p){
+  if(!data || typeof data !== 'object') data = {};
+  if(!data.settings || typeof data.settings !== 'object') data.settings = {};
+  data.settings.adminPassword = p;
+  try{ localStorage.setItem(PWD_KEY, p); }catch(e){}   /* 降级兼容：老版本仍可读 */
+  saveData();                                          /* 立即持久化并推送云端 */
+  console.log('[BN-Sync] 密码已更新并纳入同步 时间戳=' + (data._lastUpdated || 0));
+}
 function saveData(){ try{ storageAdapter.writeAll(data); }catch(e){ console.error('保存失败',e); } }
 
 function safeNum(v){ const n = Number(v); return isNaN(n) ? 0 : n; }
@@ -1159,6 +1323,7 @@ function migrateFromArchive(){
     })),
     products: (old.products && old.products.length) ? old.products : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)),
     orders: [], payments: [], returns: [],
+    controlLedger: [],
     attendance: {}, expenses: {},
     settings: newSettings,
     _v: DATA_VERSION
@@ -1177,12 +1342,22 @@ function loadData(){
   if(!Array.isArray(data.orders)) data.orders = [];
   if(!Array.isArray(data.payments)) data.payments = [];
   if(!Array.isArray(data.returns)) data.returns = [];
+  if(!Array.isArray(data.controlLedger)) data.controlLedger = [];
   if(!Array.isArray(data.salesmen) || !data.salesmen.length) data.salesmen = JSON.parse(JSON.stringify(DEFAULT_SALESMEN));
   if(!data.attendance || typeof data.attendance !== 'object' || Array.isArray(data.attendance)) data.attendance = {};
   if(!data.expenses || typeof data.expenses !== 'object' || Array.isArray(data.expenses)) data.expenses = {};
   data.salesmen = data.salesmen.filter(s => s && s.name);
   data.salesmen.forEach(s => { if(typeof s.group === 'number') s.group = s.group === 1 ? '小组一' : '小组二'; });
-  if((data._v||0) < DATA_VERSION){ data._v = DATA_VERSION; saveData(); }
+  /* 密码校验与迁移：新数据以 data.settings.adminPassword 为准；旧数据从 PWD_KEY 迁移，保证多端一致 */
+  if(!data.settings.adminPassword){
+    const legacy = localStorage.getItem(PWD_KEY);
+    data.settings.adminPassword = legacy || 'admin';
+    console.log('[BN-Sync] 密码从本地兼容键迁移到 data.settings.adminPassword');
+  }
+  try{ localStorage.setItem(PWD_KEY, data.settings.adminPassword); }catch(e){}
+  /* 结构版本升级只更新内存标记，绝不触发 saveData ——
+     否则每次重登都会 bump _version/_lastUpdated，把本地旧数据误判为最新并覆盖云端删除 */
+  if((data._v||0) < DATA_VERSION){ data._v = DATA_VERSION; }
 }
 
 /* ==================== 核心数据访问 ==================== */
@@ -1228,9 +1403,20 @@ function getProductNames(){ return [...new Set(safeArr(data.products).map(p=>p &
 function getModelsByProduct(n){ return safeArr(data.products).filter(p=>p && p.name===n).map(p=>p.model); }
 
 /* ==================== 登录 / 密码 ==================== */
-function doLogin(){
+/* 从同步存储层直接读取密码（登录时内存 data 尚未 loadData，不能直接读 data） */
+function getSyncPwd(){
+  try{
+    const raw = storageAdapter.readAll();
+    if(raw){ const o = JSON.parse(raw); if(o && o.settings && o.settings.adminPassword) return o.settings.adminPassword; }
+  }catch(e){}
+  try{ const p = localStorage.getItem(PWD_KEY); if(p) return p; }catch(e){}
+  return 'admin';
+}
+async function doLogin(){
   const pwd = document.getElementById('loginPwd').value;
-  if(pwd === getPwd()){
+  /* 登录前主动拉取云端最新数据（含其他端改过的密码），带 2.5 秒超时避免弱网卡死 */
+  try{ await Promise.race([ storageAdapter.pullOnce(), new Promise(r=>setTimeout(r,2500)) ]); }catch(e){}
+  if(pwd === getSyncPwd()){
     try{ sessionStorage.setItem('bonny_logged','1'); }catch(e){}
     document.getElementById('loginOverlay').style.display='none';
     document.getElementById('appContainer').style.display='block';
@@ -1239,6 +1425,14 @@ function doLogin(){
     document.getElementById('loginError').textContent='密码错误';
   }
 }
+/* 远端数据落地后刷新界面，确保另一端录入的内容实时可见（登录后才刷新，避免登录页报错） */
+window.addEventListener('bonny:remote-update', function(){
+  try{
+    if(sessionStorage.getItem('bonny_logged') !== '1') return;
+    loadData(); renderAll();
+    console.log('[BN-Sync] 检测到远端更新，已刷新界面 时间戳=' + storageAdapter.getLastUpdated());
+  }catch(e){ console.error('[BN-Sync] 远端刷新失败', e); }
+});
 function logout(){ try{ sessionStorage.removeItem('bonny_logged'); }catch(e){} location.reload(); }
 
 function changePassword(){
@@ -1285,6 +1479,7 @@ function handleImportBackup(event){
         orders: bd.orders || [],
         payments: bd.payments || [],
         returns: bd.returns || [],
+        controlLedger: bd.controlLedger || [],
         attendance: bd.attendance || {},
         expenses: bd.expenses || {},
         settings: bd.settings || {annualResin:2000,annualReceipt:5000,monthlyPlans:{}},
@@ -1377,6 +1572,16 @@ function createNextYear(){
     products: (prev.products && prev.products.length) ? JSON.parse(JSON.stringify(prev.products)) : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)),
     settings: JSON.parse(JSON.stringify(prevSettings)),
     orders: [], payments: [], returns: [],
+    controlLedger: safeArr(prev.controlLedger).map(r => ({
+      customer: r.customer,
+      customerType: r.customerType || 'auto',
+      archiveLevel: r.archiveLevel || '',
+      paymentTerm: r.paymentTerm || '',
+      currentStatus: r.currentStatus || '',
+      followStatus: '',
+      promiseDate: '',
+      notes: ''
+    })).filter(r => r.customer),
     attendance: {}, expenses: {},
     _v: DATA_VERSION
   };
@@ -3130,12 +3335,247 @@ function renderDebtWarnings(){
       }
     }
   }catch(e){ console.error('❌ renderDebtWarnings 出错:', e); showDebug('欠款预警: ' + e.message); }
+  try{ renderControlLedger(); }catch(e){ console.error('❌ 管控台账刷新出错:', e); }
 }
 function resetDebtFilter(){
   const lf = document.getElementById('debtLevelFilter'); if(lf) lf.value='';
   const sf = document.getElementById('debtSalesmanFilter'); if(sf) sf.value='';
   const gf = document.getElementById('debtGroupFilter'); if(gf) gf.value='';
   renderDebtWarnings();
+}
+
+/* ==================== 欠款管控台账 ==================== */
+function ctlYear(){
+  try{ return parseInt(storageAdapter.getYear(),10) || WORKBENCH_YEAR; }catch(e){ return WORKBENCH_YEAR; }
+}
+function ctlRound(n){ return Math.round((safeNum(n) + Number.EPSILON) * 100) / 100; }
+function ctlNum(n){ return String(ctlRound(n)); }
+function ctlEsc(v){
+  return String(v == null ? '' : v).replace(/[&<>"']/g, function(ch){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];
+  });
+}
+function ctlRecord(name){
+  return safeArr(data.controlLedger).find(r => r && r.customer === name) || null;
+}
+function ctlEnsureRecord(name){
+  if(!Array.isArray(data.controlLedger)) data.controlLedger = [];
+  let r = ctlRecord(name);
+  if(!r){ r = {customer:name}; data.controlLedger.push(r); }
+  return r;
+}
+function ctlClassOrder(c){ const m = {A:0,B1:1,B2:2,C:3}; return m[c] === undefined ? 9 : m[c]; }
+function ctlCategoryMeta(){
+  return {
+    A:{name:'A · 停供清收',action:'只催款、不发货'},
+    B1:{name:'B1 · 在供逾期',action:'重点催收，严控账期'},
+    B2:{name:'B2 · 在供预警',action:'按节点预警跟进'},
+    C:{name:'C · 已结清/无欠款',action:'正常维护'}
+  };
+}
+function ctlCalcForCustomer(c){
+  const name = c.name, year = ctlYear(), yp = year + '-';
+  const rec = ctlRecord(name) || {};
+  const allSales = safeArr(data.orders).filter(o => o.customer === name).reduce((a,b)=>a+safeNum(b.total),0);
+  const allReceipt = safeArr(data.payments).filter(p => p.customer === name).reduce((a,b)=>a+safeNum(b.amount),0);
+  const debtRaw = safeNum(c.initialDebt)/10000 + allSales - allReceipt;
+  const returnAmt = returnDeduct({customer:name, year:year}).amt;
+  const yearSalesRaw = safeArr(data.orders).filter(o => o.customer === name && String(o.date||'').startsWith(yp)).reduce((a,b)=>a+safeNum(b.total),0) - returnAmt;
+  const yearReceiptRaw = safeArr(data.payments).filter(p => p.customer === name && String(p.date||'').startsWith(yp)).reduce((a,b)=>a+safeNum(b.amount),0) - returnAmt;
+  const months = new Set();
+  safeArr(data.orders).forEach(o=>{ if(o.customer===name && String(o.date||'').startsWith(yp)) months.add(parseInt(String(o.date).slice(5,7),10)); });
+  safeArr(data.payments).forEach(p=>{ if(p.customer===name && String(p.date||'').startsWith(yp)) months.add(parseInt(String(p.date).slice(5,7),10)); });
+  const monthlyAvgRaw = months.size > 0 ? yearSalesRaw / months.size : 0;
+  const rateRaw = yearSalesRaw > 0 ? yearReceiptRaw / yearSalesRaw * 100 : null;
+  let riskLevel = 0;
+  if(debtRaw > 0 && yearSalesRaw <= 0){
+    riskLevel = 2;
+  }else if(debtRaw > 0 && yearSalesRaw > 0){
+    const dc = data.settings.debtConfig || defaultDebtConfig();
+    const isOld = safeNum(c.initialDebt) > 0 || c.custType === 'existing';
+    const rateLine = isOld ? safeNum(dc.oldRate) : safeNum(dc.newRate);
+    if(rateRaw !== null && rateRaw < rateLine) riskLevel = 1;
+    if(monthlyAvgRaw > 0){
+      const times = debtRaw / monthlyAvgRaw;
+      if(times > safeNum(dc.overdueMonths)) riskLevel = 2;
+      else if(times > safeNum(dc.warnMonths)) riskLevel = Math.max(riskLevel,1);
+    }
+  }
+  let autoClass = 'C';
+  if(debtRaw > 0 && yearSalesRaw <= 0) autoClass = 'A';
+  else if(debtRaw > 0 && yearSalesRaw > 0) autoClass = riskLevel === 2 ? 'B1' : 'B2';
+  const override = ['A','B1','B2','C'].includes(rec.classification) ? rec.classification : '';
+  const classification = override || autoClass;
+  let customerType = 'old';
+  if(rec.customerType === 'new' || c.custType === 'new') customerType = 'new';
+  else if(rec.customerType === 'old' || c.custType === 'existing') customerType = 'old';
+  const salesman = c.salesman || '';
+  return {
+    name:name, salesman:salesman, group:getCurrentGroup(salesman),
+    debt:ctlRound(debtRaw), yearSales:ctlRound(yearSalesRaw), yearReceipt:ctlRound(yearReceiptRaw),
+    monthlyAvg:ctlRound(monthlyAvgRaw), rate:rateRaw === null ? null : ctlRound(rateRaw),
+    autoClass:autoClass, classification:classification, classOverridden:!!override,
+    customerType:customerType, archiveLevel:rec.archiveLevel||'', paymentTerm:rec.paymentTerm||'',
+    currentStatus:rec.currentStatus||'', followStatus:rec.followStatus||'', promiseDate:rec.promiseDate||'', notes:rec.notes||''
+  };
+}
+function ctlRows(){
+  return safeArr(data.customers).filter(c => c && c.name).map(ctlCalcForCustomer)
+    .sort((a,b)=>ctlClassOrder(a.classification)-ctlClassOrder(b.classification) || b.debt-a.debt || String(a.name).localeCompare(String(b.name),'zh-CN'));
+}
+function ctlStats(list){
+  const count = list.length;
+  const A = list.filter(r=>r.classification==='A').length;
+  const B1 = list.filter(r=>r.classification==='B1').length;
+  const B2 = list.filter(r=>r.classification==='B2').length;
+  const C = list.filter(r=>r.classification==='C').length;
+  const debt = ctlRound(list.reduce((a,b)=>a+safeNum(b.debt),0));
+  const followed = list.filter(r=>String(r.followStatus||'').trim() !== '').length;
+  const completion = count > 0 ? ctlRound(followed/count*100) : 0;
+  return {count:count,A:A,B1:B1,B2:B2,B:B1+B2,C:C,debt:debt,followed:followed,completion:completion};
+}
+function ctlProgressHtml(stat){
+  return '<span class="ctl-progress"><i style="width:' + Math.max(0,Math.min(100,stat.completion)) + '%"></i></span>' + stat.completion + '%';
+}
+function ctlRenderCategoryCards(){
+  const box = document.getElementById('ctlCategoryCards'); if(!box) return;
+  const rows = ctlRows(), total = ctlStats(rows), meta = ctlCategoryMeta();
+  box.innerHTML = ['A','B1','B2','C'].map(k=>{
+    const list = rows.filter(r=>r.classification===k), s = ctlStats(list);
+    return '<div class="ctl-summary-card ' + k.toLowerCase() + '"><div class="ctl-name">' + meta[k].name + '</div><div class="ctl-num">' + s.count + '<small>户</small></div><div class="ctl-debt">欠款合计 <strong>' + ctlNum(s.debt) + '</strong> 万元</div></div>';
+  }).join('') + '<div class="ctl-summary-card" style="border-top-color:#0b2b5c;"><div class="ctl-name">管控合计</div><div class="ctl-num">' + total.count + '<small>户</small></div><div class="ctl-debt">欠款合计 <strong>' + ctlNum(total.debt) + '</strong> 万元</div></div>';
+}
+function ctlRenderCategorySummary(){
+  const tb = document.getElementById('ctlCategorySummaryBody'); if(!tb) return;
+  const rows = ctlRows(), total = ctlStats(rows), meta = ctlCategoryMeta();
+  tb.innerHTML = ['A','B1','B2','C'].map(k=>{
+    const s = ctlStats(rows.filter(r=>r.classification===k));
+    const countPct = total.count ? ctlRound(s.count/total.count*100) : 0;
+    const debtPct = total.debt ? ctlRound(s.debt/total.debt*100) : 0;
+    return '<tr><td><span class="ctl-class-badge ctl-class-' + k + '">' + k + '</span></td><td><strong>' + s.count + '</strong></td><td>' + countPct + '%</td><td style="font-weight:700;color:' + (k==='C'?'#15803d':'#dc2626') + ';">' + ctlNum(s.debt) + '</td><td>' + debtPct + '%</td><td>' + meta[k].action + '</td></tr>';
+  }).join('') + '<tr style="background:#f8fafc;font-weight:700;"><td>合计</td><td>' + total.count + '</td><td>100%</td><td>' + ctlNum(total.debt) + '</td><td>100%</td><td>—</td></tr>';
+}
+function ctlRenderSalespersonLists(){
+  const rows = ctlRows();
+  const names = safeArr(data.salesmen).map(s=>s && s.name).filter(Boolean);
+  rows.forEach(r=>{ if(r.salesman && !names.includes(r.salesman)) names.push(r.salesman); });
+  const dl = document.getElementById('ctlSalesmanList');
+  if(dl) dl.innerHTML = names.map(n=>'<option value="' + ctlEsc(n) + '"></option>').join('');
+  const sf = document.getElementById('ctlFilterSalesman');
+  if(sf){
+    const cur = sf.value;
+    sf.innerHTML = '<option value="">全部</option>' + names.map(n=>'<option value="' + ctlEsc(n) + '">' + ctlEsc(n) + '</option>').join('');
+    if(cur && names.includes(cur)) sf.value = cur;
+  }
+  const gf = document.getElementById('ctlFilterGroup');
+  if(gf){
+    const groups = safeArr(data.groups).slice();
+    rows.forEach(r=>{ if(r.group && !groups.includes(r.group)) groups.push(r.group); });
+    const curG = gf.value;
+    gf.innerHTML = '<option value="">全部</option>' + groups.map(g=>'<option value="' + ctlEsc(g) + '">' + ctlEsc(g) + '</option>').join('');
+    if(curG && groups.includes(curG)) gf.value = curG;
+  }
+}
+function ctlSalespersonStat(name){
+  const rows = ctlRows();
+  const list = name === '未分配' ? rows.filter(r=>!r.salesman) : rows.filter(r=>r.salesman === name);
+  return ctlStats(list);
+}
+function renderCtlSalespersonQuery(){
+  const tb = document.getElementById('ctlSalesmanQueryBody'); if(!tb) return;
+  const inp = document.getElementById('ctlSalesmanQuery');
+  const name = inp ? String(inp.value||'').trim() : '';
+  if(!name){ tb.innerHTML = '<tr><td colspan="7" class="ctl-empty">输入销售员姓名后自动显示管控结果</td></tr>'; return; }
+  const s = ctlSalespersonStat(name);
+  tb.innerHTML = '<tr><td><strong>' + ctlEsc(name) + '</strong></td><td>' + s.count + '</td><td>' + s.A + '</td><td>' + s.B + '</td><td style="font-weight:700;color:#dc2626;">' + ctlNum(s.debt) + '</td><td>' + s.followed + '</td><td>' + ctlProgressHtml(s) + '</td></tr>';
+}
+function ctlRenderSalespersonSummary(){
+  const tb = document.getElementById('ctlSalesmanSummaryBody'); if(!tb) return;
+  const rows = ctlRows();
+  const names = safeArr(data.salesmen).map(s=>s && s.name).filter(Boolean);
+  rows.forEach(r=>{ if(r.salesman && !names.includes(r.salesman)) names.push(r.salesman); });
+  if(rows.some(r=>!r.salesman)) names.push('未分配');
+  if(!names.length){ tb.innerHTML = '<tr><td colspan="10" class="ctl-empty">暂无销售员或客户数据</td></tr>'; return; }
+  tb.innerHTML = names.map(name=>{
+    const s = ctlSalespersonStat(name);
+    const group = name === '未分配' ? '未分组' : getCurrentGroup(name);
+    return '<tr><td><strong>' + ctlEsc(name) + '</strong></td><td>' + ctlEsc(group) + '</td><td>' + s.count + '</td><td>' + s.A + '</td><td>' + s.B1 + '</td><td>' + s.B2 + '</td><td>' + s.B + '</td><td style="font-weight:700;color:#dc2626;">' + ctlNum(s.debt) + '</td><td>' + s.followed + '</td><td>' + ctlProgressHtml(s) + '</td></tr>';
+  }).join('');
+}
+function ctlFollowOptions(selected){
+  const opts = ['', '未跟进', '跟进中', '已承诺', '部分回款', '已结清', '暂停/特殊'];
+  return opts.map(v=>'<option value="' + ctlEsc(v) + '"' + (String(selected||'')===v?' selected':'') + '>' + (v||'— 未填写 —') + '</option>').join('');
+}
+function renderCtlDetail(){
+  const tb = document.getElementById('ctlDetailBody'); if(!tb) return;
+  ctlRenderSalespersonLists();
+  const sm = document.getElementById('ctlFilterSalesman');
+  const gp = document.getElementById('ctlFilterGroup');
+  const cl = document.getElementById('ctlFilterClass');
+  const fl = document.getElementById('ctlFilterFollow');
+  const kwEl = document.getElementById('ctlFilterKeyword');
+  const smV = sm?sm.value:'', gpV = gp?gp.value:'', clV = cl?cl.value:'', flV = fl?fl.value:'', kw = kwEl?String(kwEl.value||'').trim().toLowerCase():'';
+  const all = ctlRows();
+  const list = all.filter(r=>(!smV || r.salesman===smV) && (!gpV || r.group===gpV) && (!clV || r.classification===clV) && (!flV || r.followStatus===flV) && (!kw || r.name.toLowerCase().includes(kw)));
+  const sum = document.getElementById('ctlDetailSummary');
+  if(sum){
+    const s = ctlStats(list);
+    sum.innerHTML = '<div class="item"><span class="label">当前筛选</span><span class="value">' + s.count + ' 户</span></div><div class="item"><span class="label">欠款合计</span><span class="value" style="color:#dc2626;">' + ctlNum(s.debt) + ' 万元</span></div><div class="item"><span class="label">A / B1 / B2 / C</span><span class="value">' + s.A + ' / ' + s.B1 + ' / ' + s.B2 + ' / ' + s.C + '</span></div><div class="item"><span class="label">已填跟进</span><span class="value">' + s.followed + ' 户（' + s.completion + '%）</span></div>';
+  }
+  if(!list.length){ tb.innerHTML = '<tr><td colspan="17" class="ctl-empty">暂无符合条件的客户</td></tr>'; return; }
+  tb.innerHTML = list.map((r,i)=>{
+    const classSel = ['auto','A','B1','B2','C'].map(v=>{
+      const label = v==='auto' ? ('自动（' + r.autoClass + '）') : v;
+      return '<option value="' + v + '"' + ((r.classOverridden?r.classification:'auto')===v?' selected':'') + '>' + label + '</option>';
+    }).join('');
+    const typeSel = ['auto','new','old'].map(v=>{
+      const label = v==='auto' ? ('自动（' + (r.customerType==='new'?'新客户':'老客户') + '）') : (v==='new'?'新客户':'老客户');
+      return '<option value="' + v + '"' + ((((ctlRecord(r.name) || {}).customerType) || 'auto')===v?' selected':'') + '>' + label + '</option>';
+    }).join('');
+    const base = 'data-customer="' + ctlEsc(r.name) + '"';
+    return '<tr>' +
+      '<td>' + (i+1) + '</td>' +
+      '<td><strong>' + ctlEsc(r.name) + '</strong></td>' +
+      '<td>' + ctlEsc(r.salesman||'未分配') + '</td><td>' + ctlEsc(r.group) + '</td>' +
+      '<td><input class="ctl-auto" readonly value="' + ctlNum(r.debt) + '"></td>' +
+      '<td><input class="ctl-auto" readonly value="' + ctlNum(r.yearSales) + '"></td>' +
+      '<td><input class="ctl-auto" readonly value="' + ctlNum(r.yearReceipt) + '"></td>' +
+      '<td><input class="ctl-auto" readonly value="' + ctlNum(r.monthlyAvg) + '"></td>' +
+      '<td><input class="ctl-auto" readonly value="' + (r.rate===null?'—':ctlNum(r.rate)+'%') + '"></td>' +
+      '<td><select ' + base + ' onchange="updateCtlField(this,\'classification\')">' + classSel + '</select></td>' +
+      '<td><select ' + base + ' onchange="updateCtlField(this,\'customerType\')">' + typeSel + '</select></td>' +
+      '<td><input class="ctl-wide" ' + base + ' value="' + ctlEsc(r.archiveLevel) + '" placeholder="如：A级/重点" onchange="updateCtlField(this,\'archiveLevel\')"></td>' +
+      '<td><input class="ctl-wide" ' + base + ' value="' + ctlEsc(r.paymentTerm) + '" placeholder="如：月结30天" onchange="updateCtlField(this,\'paymentTerm\')"></td>' +
+      '<td><input class="ctl-wide" ' + base + ' value="' + ctlEsc(r.currentStatus) + '" placeholder="当前合作/催收状态" onchange="updateCtlField(this,\'currentStatus\')"></td>' +
+      '<td><select ' + base + ' onchange="updateCtlField(this,\'followStatus\')">' + ctlFollowOptions(r.followStatus) + '</select></td>' +
+      '<td><input type="date" class="ctl-date" ' + base + ' value="' + ctlEsc(r.promiseDate) + '" onchange="updateCtlField(this,\'promiseDate\')"></td>' +
+      '<td><input class="ctl-wide" ' + base + ' value="' + ctlEsc(r.notes) + '" placeholder="跟进备注" onchange="updateCtlField(this,\'notes\')"></td>' +
+    '</tr>';
+  }).join('');
+}
+function updateCtlField(el, field){
+  const name = el.getAttribute('data-customer') || '';
+  if(!name) return;
+  const allowed = ['classification','customerType','archiveLevel','paymentTerm','currentStatus','followStatus','promiseDate','notes'];
+  if(!allowed.includes(field)) return;
+  const rec = ctlEnsureRecord(name);
+  rec[field] = String(el.value == null ? '' : el.value);
+  saveData();
+  renderControlLedger();
+}
+function resetCtlFilters(){
+  ['ctlFilterSalesman','ctlFilterGroup','ctlFilterClass','ctlFilterFollow','ctlFilterKeyword'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  renderCtlDetail();
+}
+function renderControlLedger(){
+  try{
+    ctlRenderCategoryCards();
+    ctlRenderCategorySummary();
+    ctlRenderSalespersonLists();
+    renderCtlSalespersonQuery();
+    ctlRenderSalespersonSummary();
+    renderCtlDetail();
+  }catch(e){ console.error('❌ 管控台账渲染出错:', e); showDebug('管控台账: ' + e.message); }
 }
 
 function renderDashboard(){
@@ -3274,6 +3714,7 @@ function renderAll(){
   try{ renderCleaning(); }catch(e){ console.error('renderCleaning', e); showDebug('数据清洗: ' + e.message); }
   try{ renderDashboard(); }catch(e){ console.error('renderDashboard', e); showDebug('看板: ' + e.message); }
   try{ renderAttendance(); }catch(e){ console.error('renderAttendance', e); showDebug('出勤费用: ' + e.message); }
+  try{ renderControlLedger(); }catch(e){ console.error('renderControlLedger', e); showDebug('管控台账: ' + e.message); }
 }
 
 /* 统一表格滚动容器：已有滚动祖先则补样式类，否则新建包裹；幂等，不破坏渲染逻辑 */
@@ -3417,6 +3858,7 @@ document.querySelectorAll('.sub-tabs button[data-sub]').forEach(btn=>{
     const t = document.getElementById('sub-' + this.dataset.sub);
     if(t) t.classList.add('active');
     if(this.dataset.sub && this.dataset.sub.indexOf('rpt-')===0){ try{ rptOnSubSwitch(this.dataset.sub); }catch(e){ console.error(e); } }
+    if(this.dataset.sub && this.dataset.sub.indexOf('ctl-')===0){ try{ renderControlLedger(); }catch(e){ console.error(e); } }
   });
 });
 
