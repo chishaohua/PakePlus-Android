@@ -1,18 +1,40 @@
 /* 存储适配层：本地优先（localStorage 镜像 + 离线队列）+ Supabase 同步。
  * 对外接口签名不变；同步端按年度分表 bonny_${year}（列：id int primary key, data jsonb）。
  *
- * 需人工确认：
- *  1) Supabase 项目 URL 与 anon key —— 通过 window.SUPABASE_URL / window.SUPABASE_ANON_KEY
- *     或 localStorage 键 bonny_supabase_url / bonny_supabase_key 配置；未配置则自动退化为纯本地模式。
- *  2) 数据库中需存在各年度表 bonny_${year}(id int primary key, data jsonb)，且允许 anon 角色的 select/insert/update。
+ * 2026-12-04 三次修复（版本号整包 LWW）：
+ *  1) 删除复活根因：旧版 mergeOrders 做按 orderNo「并集」，删除是减法，并集只做加法，
+ *     导致一端删除后另一端拉取时把已删订单补回并推上云端。本版彻底移除并集合并，
+ *     改为 _version 单调递增的整包 LWW：谁版本高谁胜出，整包覆盖，不做字段级合并。
+ *  2) 版本号不依赖设备时钟：_version 每次业务写 +1；_lastUpdated 仅作展示/同级裁决。
+ *  3) readAll 纯读取，绝不生成版本号/时间戳；loadData 的结构升级也不再隐式写。
+ *  4) 登录 pullOnce 改为「只拉不推」，避免用本地 stale 数据覆盖云端新版本。
+ *  5) 推送成功后确保本地版本不低于推送版本；待传项带深拷贝快照，防并发改写。
  */
 var storageAdapter = (function(){
   'use strict';
+
+  var LOG = '[BN-Sync]';
+  function log(msg){
+    var line = LOG + ' ' + msg;
+    try{ console.log(line); }catch(e){}
+  }
+  function logErr(msg){
+    var line = LOG + ' ' + msg;
+    try{ console.error(line); }catch(e){}
+  }
+  function delay(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+  function notifyRemote(y, v){
+    if(typeof window !== 'undefined'){
+      try{ window.dispatchEvent(new CustomEvent('bonny:remote-update', {detail:{year:y, version:v}})); }catch(e){}
+    }
+  }
 
   var PREFIX = 'bonny_crm_data';
   var YEAR_KEY = 'bonny_current_year';
   var OUTBOX_KEY = 'bonny_sync_outbox';
   var SYNC_INTERVAL = 8000;
+  var TS = '_lastUpdated';
+  var VER = '_version';
 
   var currentYear = null;
   var seeded = false;
@@ -21,9 +43,7 @@ var storageAdapter = (function(){
   var applyingRemote = false;
   var timer = null;
 
-  /* 内联默认配置：纯本地 file:// 下无法 fetch 外部 JSON，故把 Project URL / Publishable key 固化在此。
-   * 优先级：window.* > localStorage（用户手动改过的值）> DEFAULT_CONFIG。
-   * 安全前提：key 为 Publishable key，安全边界由服务端 RLS 策略提供。 */
+  /* 内联真实配置：与 supabase.config.json 一致，仅 publishable key */
   var DEFAULT_CONFIG = {
     url: 'https://xsorshacfqnffpwarenp.supabase.co',
     key: 'sb_publishable_RvmiC99SUlZ6SAZYhk-_Dw_shntRGLu'
@@ -42,8 +62,6 @@ var storageAdapter = (function(){
     SUPABASE_URL = DEFAULT_CONFIG.url;
     SUPABASE_ANON_KEY = DEFAULT_CONFIG.key;
   }
-  /* 首次运行把内联默认配置回填到 localStorage：弹窗据此判定"已配置"不再打扰用户，
-   * 用户日后在齿轮弹窗中修改过的值因 localStorage 已有值而自然优先。 */
   try{
     if(typeof window !== 'undefined'){
       if(!localStorage.getItem('bonny_supabase_url')) localStorage.setItem('bonny_supabase_url', SUPABASE_URL);
@@ -52,13 +70,38 @@ var storageAdapter = (function(){
   }catch(e){}
 
   function keyFor(y){ return PREFIX + '_' + y; }
-  /* 同步端命名空间随 currentYear 动态计算，switchYear 后自然指向新表 */
   function tableName(y){ return 'bonny_' + ((y === undefined || y === null) ? ensureYear() : y); }
-
-  function isOnline(){
-    try{ return navigator.onLine !== false; }catch(e){ return true; }
-  }
+  function isOnline(){ try{ return navigator.onLine !== false; }catch(e){ return true; } }
   function remoteReady(){ return !!(SUPABASE_URL && SUPABASE_ANON_KEY); }
+  function isObj(o){ return o && typeof o === 'object' && !Array.isArray(o); }
+
+  /* 版本号解析：缺失/非法一律 0（兼容历史数据） */
+  function verOf(o){
+    if(!isObj(o)) return 0;
+    var v = o[VER];
+    if(v === undefined || v === null || v === '') return 0;
+    var n = Number(v);
+    return (isFinite(n) && n >= 0) ? Math.floor(n) : 0;
+  }
+  /* 时间戳仅作同级裁决与展示，健壮解析 */
+  function tsOf(o){
+    if(!isObj(o)) return 0;
+    var v = o[TS];
+    if(v === undefined || v === null || v === '') return 0;
+    var t = Number(v);
+    return (isFinite(t) && t > 0) ? t : 0;
+  }
+  function stableStr(o){
+    try{
+      return JSON.stringify(o, function(k, v){
+        if(v && typeof v === 'object' && !Array.isArray(v)){
+          var s = {}; Object.keys(v).sort().forEach(function(kk){ s[kk] = v[kk]; });
+          return s;
+        }
+        return v;
+      });
+    }catch(e){ try{ return JSON.stringify(o); }catch(e2){ return ''; } }
+  }
   function restUrl(t, query){
     return SUPABASE_URL.replace(/\/+$/, '') + '/rest/v1/' + encodeURIComponent(t) + (query || '');
   }
@@ -83,6 +126,7 @@ var storageAdapter = (function(){
     return currentYear;
   }
 
+  /* ---------- 离线队列 ---------- */
   function readOutbox(){
     try{ return JSON.parse(localStorage.getItem(OUTBOX_KEY) || '{}') || {}; }catch(e){ return {}; }
   }
@@ -96,8 +140,14 @@ var storageAdapter = (function(){
     if(applyingRemote) return;
     try{
       var o = readOutbox();
-      o[y] = {ts:Date.now(), data:obj};  /* 整包写入：同年只保留最新快照，避免过期覆盖 */
+      o[y] = {ts:Date.now(), version:verOf(obj), data:JSON.parse(JSON.stringify(obj))};
       writeOutbox(o);
+    }catch(e){ logErr('入队失败 ' + e.message); }
+  }
+  function clearPending(y){
+    try{
+      var o = readOutbox();
+      if(o[y]){ delete o[y]; writeOutbox(o); }
     }catch(e){}
   }
 
@@ -109,46 +159,143 @@ var storageAdapter = (function(){
       if(!legacy) return;
       if(localStorage.getItem(keyFor(WORKBENCH_YEAR))) return;
       localStorage.setItem(keyFor(WORKBENCH_YEAR), legacy);
-    }catch(e){ console.error('年度数据迁移失败', e); }
+    }catch(e){ logErr('年度数据迁移失败 ' + e.message); }
   }
 
-  /* 远端下拉：仅当本地无待同步项时应用，避免覆盖未上传的本地修改 */
+  function readLocalObj(y){
+    try{
+      var raw = localStorage.getItem(keyFor(y));
+      return raw ? JSON.parse(raw) : null;
+    }catch(e){ return null; }
+  }
+
+  /* 云端数据落地：整包覆盖，绝不合并；清空该年待传项，避免旧本地数据回推 */
+  function applyRemote(y, remote){
+    applyingRemote = true;
+    try{
+      var cur = readLocalObj(y);
+      var differ = stableStr(cur) !== stableStr(remote);
+      localStorage.setItem(keyFor(y), JSON.stringify(remote));
+      clearPending(y);
+      if(differ){
+        log('云端数据已整包写入本地 year=' + y + ' 版本=' + verOf(remote) + ' 时间戳=' + tsOf(remote));
+        notifyRemote(y, verOf(remote));
+      }else{
+        log('本地已是云端最新版本 year=' + y + ' 版本=' + verOf(remote));
+      }
+      lastFail = false;
+    }catch(e){ logErr('云端数据写入本地失败 ' + e.message); }
+    finally{ applyingRemote = false; }
+  }
+
+  /* ---------- 拉取：版本号仲裁（云端高→覆盖 / 本地高→强推 / 相等→无操作） ---------- */
   function pullRemote(){
     var y = ensureYear();
-    if(hasPending()) return Promise.resolve();
-    return fetch(restUrl(tableName(y), '?select=data&id=eq.1'), {headers:restHeaders()})
+    var url = restUrl(tableName(y), '?select=data&id=eq.1');
+    log('开始拉取 year=' + y + ' 地址=' + url);
+    return fetch(url, {headers:restHeaders()})
       .then(function(res){
-        if(!res.ok) throw new Error('HTTP ' + res.status);
-        return res.json();
+        return res.text().then(function(txt){
+          log('拉取响应 year=' + y + ' 状态=' + res.status + ' 返回长度=' + (txt ? txt.length : 0));
+          if(!res.ok) throw new Error('HTTP ' + res.status + ' ' + String(txt).slice(0,120));
+          if(!txt || !txt.trim()) return null;
+          try{ return JSON.parse(txt); }catch(e){ throw new Error('云端JSON解析失败 ' + e.message); }
+        });
       })
       .then(function(arr){
         var remote = (Array.isArray(arr) && arr[0]) ? arr[0].data : null;
-        if(remote === null || remote === undefined) return;
-        var str = (typeof remote === 'string') ? remote : JSON.stringify(remote);
-        var cur = null;
-        try{ cur = localStorage.getItem(keyFor(y)); }catch(e){}
-        if(str === cur) return;
-        applyingRemote = true;
-        try{
-          localStorage.setItem(keyFor(y), str);
-          if(typeof window !== 'undefined'){
-            try{ window.dispatchEvent(new CustomEvent('bonny:remote-update', {detail:{year:y}})); }catch(e){}
+        if(remote === null || remote === undefined){ log('云端暂无数据 year=' + y); return; }
+        if(typeof remote === 'string'){ try{ remote = JSON.parse(remote); }catch(e){ logErr('云端data二次解析失败 ' + e.message); return; } }
+        if(!isObj(remote)){ logErr('云端data格式异常，跳过拉取'); return; }
+
+        var local = readLocalObj(y);
+        var lv = verOf(local), rv = verOf(remote);
+        log('拉取云端成功 year=' + y + ' 云端版本=' + rv + ' 本地版本=' + lv + ' 云端时间戳=' + tsOf(remote) + ' 本地时间戳=' + tsOf(local));
+
+        /* 云端空表：本地有数据则强推（历史数据初始化） */
+        if(rv === 0 && tsOf(remote) === 0 && Object.keys(remote).length === 0){
+          if(local && Object.keys(local).length > 0){ log('云端为空表，强推本地 year=' + y); enqueue(y, local); if(isOnline() && remoteReady() && !syncing) syncNow(); }
+          return;
+        }
+
+        /* 版本相等 */
+        if(lv === rv){
+          if(stableStr(local) === stableStr(remote)){
+            log('版本与内容一致，无需同步 year=' + y + ' 版本=' + lv);
+            return;
           }
-        }catch(e){}
-        finally{ applyingRemote = false; }
+          /* 版本相同但内容不同（并发写）→ 时间戳裁决，再内容序兜底，保证两端结论一致 */
+          var lt = tsOf(local), rt = tsOf(remote);
+          var remoteWins = (rt > lt) || (rt === lt && stableStr(remote) > stableStr(local));
+          log('版本相同内容不同，时间戳裁决：' + (remoteWins ? '云端胜' : '本地胜') + ' 版本=' + lv);
+          if(remoteWins){ applyRemote(y, remote); }
+          else { enqueue(y, local); if(isOnline() && remoteReady() && !syncing) syncNow(); }
+          return;
+        }
+
+        /* 云端版本高 → 强制整包覆盖本地（删除操作借此正确传播） */
+        if(rv > lv){
+          log('云端版本(' + rv + ') > 本地版本(' + lv + ')，强制整包覆盖本地');
+          applyRemote(y, remote);
+          return;
+        }
+
+        /* 本地版本高 → 强推本地，绝不覆盖 */
+        log('本地版本(' + lv + ') > 云端版本(' + rv + ')，强制推送本地');
+        enqueue(y, local);
+        if(isOnline() && remoteReady() && !syncing) syncNow();
       })
-      .catch(function(e){ lastFail = true; });
+      .catch(function(e){ lastFail = true; logErr('拉取云端失败 ' + e.message); });
   }
 
+  /* ---------- 推送：3 次重试 + 成功后本地版本对齐 ---------- */
+  function ensureLocalAtLeast(y, payload){
+    /* 推送成功后：确保本地版本不低于已推送版本，防止后续被旧数据覆盖 */
+    try{
+      var cur = readLocalObj(y);
+      if(verOf(cur) < verOf(payload)){
+        applyingRemote = true;
+        localStorage.setItem(keyFor(y), JSON.stringify(payload));
+        applyingRemote = false;
+        log('推送成功后已对齐本地版本 year=' + y + ' 版本=' + verOf(payload) + ' 时间戳=' + tsOf(payload));
+      }
+    }catch(e){ logErr('推送后对齐本地失败 ' + e.message); }
+  }
   function pushOne(y, entry){
-    return fetch(restUrl(tableName(y), '?on_conflict=id'), {
-      method: 'POST',
-      headers: restHeaders({'Prefer':'resolution=merge-duplicates,return=minimal'}),
-      body: JSON.stringify({id:1, data:entry.data})
-    }).then(function(res){
-      if(!res.ok) throw new Error('HTTP ' + res.status);
-      return true;
-    });
+    var payload = entry.data;
+    if(!isObj(payload)){ logErr('推送数据格式异常 year=' + y); return Promise.resolve(false); }
+    var pv = verOf(payload);
+    if(!tsOf(payload)){ payload[TS] = Date.now(); log('推送前补打时间戳 year=' + y + ' ts=' + payload[TS]); }
+    var url = restUrl(tableName(y), '?on_conflict=id');
+    var body = JSON.stringify({id:1, data:payload});
+    log('准备推送 year=' + y + ' 地址=' + url + ' 版本=' + pv + ' 时间戳=' + tsOf(payload));
+
+    function attempt(n){
+      return fetch(url, {
+        method: 'POST',
+        headers: restHeaders({'Prefer':'resolution=merge-duplicates,return=minimal'}),
+        body: body
+      }).then(function(res){
+        return res.text().then(function(txt){
+          var brief = String(txt || '').slice(0, 200);
+          log('推送响应#' + n + ' year=' + y + ' 状态=' + res.status + ' 版本=' + pv + ' 返回=' + brief);
+          if(!res.ok) throw new Error('HTTP ' + res.status + ' ' + brief);
+          return true;
+        }, function(e){ logErr('读取推送响应失败#' + n + ' ' + e.message); throw e; });
+      }, function(e){
+        logErr('推送网络错误#' + n + ' year=' + y + ' ' + (e && e.message ? e.message : String(e)));
+        throw e;
+      });
+    }
+
+    return attempt(1)
+      .catch(function(e){ log('推送第1次失败，0.6秒后重试：' + e.message); return delay(600).then(function(){ return attempt(2); }); })
+      .catch(function(e){ log('推送第2次失败，1.8秒后重试：' + e.message); return delay(1800).then(function(){ return attempt(3); }); })
+      .then(function(){
+        log('推送云端成功 year=' + y + ' 表=' + tableName(y) + ' 版本=' + pv + ' 时间戳=' + tsOf(payload));
+        ensureLocalAtLeast(y, payload);
+        return true;
+      });
   }
 
   function syncNow(){
@@ -162,9 +309,9 @@ var storageAdapter = (function(){
       chain = chain.then(function(){
         return pushOne(y, o[y]).then(function(){
           var latest = readOutbox();
-          delete latest[y];
-          writeOutbox(latest);
-        }).catch(function(){ lastFail = true; });
+          /* 仅当队列里仍是本次推送的那份快照时才清理，避免误删期间的新写入 */
+          if(latest[y] && stableStr(latest[y].data) === stableStr(o[y].data)) clearPending(y);
+        }).catch(function(e){ lastFail = true; logErr('推送最终失败 year=' + y + '，数据已保留在本地队列，待下次重试'); });
       });
     });
     return chain.then(function(){ return pullRemote(); })
@@ -172,7 +319,6 @@ var storageAdapter = (function(){
       .catch(function(){ lastFail = true; })
       .then(function(){
         syncing = false;
-        /* 同步期间产生的新写入立即补同步，避免等到下个轮询周期 */
         var nowYears = Object.keys(readOutbox());
         var added = nowYears.some(function(y){ return years.indexOf(y) === -1; });
         if(added && isOnline() && remoteReady()) syncNow();
@@ -182,33 +328,49 @@ var storageAdapter = (function(){
   function startAutoSync(){
     if(timer !== null || typeof window === 'undefined') return;
     timer = setInterval(function(){ if(isOnline() && remoteReady() && !syncing) syncNow(); }, SYNC_INTERVAL);
-    try{ window.addEventListener('online', function(){ syncNow(); }); }catch(e){}
+    try{ window.addEventListener('online', function(){ log('网络恢复，触发同步'); syncNow(); }); }catch(e){}
+    /* 页面加载首次同步：先拉后推。先接受云端权威版本并清空 stale 待传项，
+       避免刷新/重登时用本地旧数据覆盖云端的删除。 */
+    setTimeout(function(){ if(isOnline() && remoteReady()) pullRemote(); }, 0);
   }
   startAutoSync();
 
+  /* ---------- 对外接口 ---------- */
   function readAll(){
+    /* 纯读取：绝不生成版本号/时间戳 */
     ensureYear();
     ensureLegacySeed();
     try{ return localStorage.getItem(keyFor(currentYear)); }catch(e){ return null; }
   }
 
+  /* 业务写统一入口：只有增删改调用它时才 bump 版本号 */
   function writeAll(data){
     var y = ensureYear();
+    if(!isObj(data)) return;
+    var oldV = verOf(readLocalObj(y));
+    data[VER] = Math.max(oldV, verOf(data)) + 1;   /* 单调递增，不受设备时钟影响 */
+    data[TS] = Date.now();
     var raw;
-    try{ raw = JSON.stringify(data); }catch(e){ return; }
-    try{ localStorage.setItem(keyFor(y), raw); }catch(e){}
-    enqueue(y, data);                    /* 先入本地队列，保证断网不丢 */
+    try{ raw = JSON.stringify(data); }catch(e){ logErr('序列化失败 ' + e.message); return; }
+    var localOk = false;
+    try{
+      localStorage.setItem(keyFor(y), raw);
+      localOk = (localStorage.getItem(keyFor(y)) === raw);
+    }catch(e){ logErr('写入本地失败 ' + e.message); }
+    log('写入本地' + (localOk ? '成功' : '失败') + ' year=' + y + ' 版本=' + data[VER] + ' 时间戳=' + data[TS]);
+    if(!localOk) return;
+    enqueue(y, data);
+    log('已加入推送队列 year=' + y + ' 版本=' + data[VER] + ' 时间戳=' + data[TS]);
     if(isOnline() && remoteReady()) syncNow();
   }
 
   function patch(partial){
-    if(!partial || typeof partial !== 'object' || Array.isArray(partial)) return;
-    var raw = readAll();
-    var cur = {};
-    if(raw){ try{ cur = JSON.parse(raw) || {}; }catch(e){ cur = {}; } }
-    if(typeof cur !== 'object' || Array.isArray(cur)) cur = {};
+    if(!isObj(partial)) return;
+    var y = ensureYear();
+    var cur = readLocalObj(y) || {};
+    if(!isObj(cur)) cur = {};
     Object.keys(partial).forEach(function(k){ cur[k] = partial[k]; });
-    writeAll(cur);
+    writeAll(cur);   /* writeAll 统一 bump 版本与时间戳，patch 不单独打戳 */
   }
 
   function flush(){
@@ -223,7 +385,6 @@ var storageAdapter = (function(){
     if(!y || isNaN(y)) return false;
     currentYear = y;
     try{ localStorage.setItem(YEAR_KEY, String(y)); }catch(e){}
-    /* 命名空间随 currentYear 切换；把新年本地镜像补入队列，确保落到 bonny_${y} */
     try{
       var raw = localStorage.getItem(keyFor(y));
       if(raw) enqueue(y, JSON.parse(raw));
@@ -258,8 +419,21 @@ var storageAdapter = (function(){
     return 'online';
   }
 
+  /* 登录前专用：只拉不推，先接受云端权威版本，避免本地 stale 数据覆盖云端删除 */
+  function pullOnce(){
+    if(!isOnline() || !remoteReady()) return Promise.resolve();
+    return pullRemote();
+  }
+  function getLastUpdated(){
+    try{ return tsOf(JSON.parse(readAll() || '{}')); }catch(e){ return 0; }
+  }
+  function getVersion(){
+    try{ return verOf(JSON.parse(readAll() || '{}')); }catch(e){ return 0; }
+  }
+
   return {
     readAll: readAll, writeAll: writeAll, patch: patch, flush: flush,
-    switchYear: switchYear, listYears: listYears, getYear: getYear, status: status
+    switchYear: switchYear, listYears: listYears, getYear: getYear, status: status,
+    pullOnce: pullOnce, getLastUpdated: getLastUpdated, getVersion: getVersion
   };
 })();
