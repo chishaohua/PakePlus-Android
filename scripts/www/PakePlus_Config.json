@@ -1,5 +1,5 @@
 {
-  "项目目录": "E:\\原D盘文件\\WorkBuddyWorkSpace\\bonny-sandbox",
+  "项目目录": "E:\\原D盘文件\\WorkBuddyWorkSpace\\bonny-sandbox\\apk打包",
   "入口文件": "邦尼销售工作台.html",
-  "说明": "PakePlus 选择该目录作为本地 HTML 项目，入口为 邦尼销售工作台.html。打包时请排除 _archive/ 与 .workbuddy/ 目录。"
+  "说明": "本文件夹为 APK 打包专用自包含目录。PakePlus 选择此文件夹作为本地 HTML 项目，入口为 邦尼销售工作台.html。已排除 .workbuddy/、备份与方案文档。"
 }
