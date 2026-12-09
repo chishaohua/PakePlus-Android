@@ -115,13 +115,18 @@ var storageAdapter = (function(){
     return h;
   }
 
+function _bnYear(){
+try{ if(typeof window !== 'undefined' && window.__BN_WORKBENCH_YEAR) return parseInt(window.__BN_WORKBENCH_YEAR, 10) || 2026; }catch(e){}
+return 2026;
+}
+
   function ensureYear(){
     if(currentYear === null){
       var saved = null;
       try{ saved = localStorage.getItem(YEAR_KEY); }catch(e){}
       var y = parseInt(saved, 10);
       if(y && !isNaN(y) && localStorage.getItem(keyFor(y)) !== null) currentYear = y;
-      else currentYear = WORKBENCH_YEAR;
+      else currentYear = _bnYear();
     }
     return currentYear;
   }
@@ -157,8 +162,8 @@ var storageAdapter = (function(){
     try{
       var legacy = localStorage.getItem(PREFIX);
       if(!legacy) return;
-      if(localStorage.getItem(keyFor(WORKBENCH_YEAR))) return;
-      localStorage.setItem(keyFor(WORKBENCH_YEAR), legacy);
+      if(localStorage.getItem(keyFor(_bnYear()))) return;
+      localStorage.setItem(keyFor(_bnYear()), legacy);
     }catch(e){ logErr('年度数据迁移失败 ' + e.message); }
   }
 
