@@ -10,6 +10,7 @@
 <script src="lib/xlsx.full.min.js"></script>
 <script src="lib/docx.umd.js"></script>
 <script>if(typeof docx==='undefined'){document.write('<script src="lib/docx.umd.js"><\/script>');}</script>
+<script>window.__BN_WORKBENCH_YEAR = 2026;</script>
 <script src="storage-adapter.js"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif;}
@@ -733,7 +734,7 @@ code.rpt-path{background:#f1f5f9;border-radius:6px;padding:1px 6px;font-size:12p
 ④ 均价加成 = 基础奖金 ×（个人均价−团队均价）÷ 团队均价 × 加成系数，铸铁、铸钢<b>分别计算后相加</b>。<br>
 ⑤ 铸铁/铸钢判定：型号以 <b id="perfRulePrefix"></b> 开头=铸铁，其他=铸钢；无型号按吨价 <b id="perfRuleSplit"></b> 元以下=铸铁、以上=铸钢。<br>
 ⑥ <b>新客开发调节</b>：预估奖金 = 原奖金 × [1 + (新客档位系数−1) × 计入奖金权重%]。档位由新客开发的开发数/销售额/回款/树脂量四项得分评定（详见下方"新客户开发绩效"卡片）。参数"新客·计入奖金权重"设为 0 即关闭调节，奖金恢复为原逻辑。<br>
-⑦ <b>管理者不参与分配</b>：池绍华作为管理者不参与绩效分配；其业绩仍计入团队总盘与奖金池计算，个人份额留存公司、不转其他销售员。
+⑦ <b>统一分配</b>：池绍华按普通销售员规则参与分配，不设管理者剔除、不留存；Σ个人奖金 = 奖金池。
 </div>
 </div>
 
@@ -742,12 +743,14 @@ code.rpt-path{background:#f1f5f9;border-radius:6px;padding:1px 6px;font-size:12p
 <div style="overflow-x:auto;">
 <table><thead><tr>
 <th>排名</th><th>销售员</th><th>小组</th>
-<th>树脂销量(吨)</th><th>销量占比</th>
-<th>铸铁均价(元/吨)</th><th>铸钢均价(元/吨)</th>
-<th>费用占销售比</th>
-<th>基础奖金(万元)</th><th>费用扣减(万元)</th><th>均价加成(万元)</th>
-<th>原奖金(万元)</th><th>新客开发档位</th><th>新客调节系数</th>
-<th>预估奖金(万元)</th>
+<th>①销量(吨)</th><th>销量占比</th>
+<th>②均价偏差·铸铁</th><th>②均价偏差·铸钢</th>
+<th>③回款率</th>
+<th>④费用偏差</th>
+<th>⑤新客系数</th><th>新客档位</th>
+<th>⑥R·基础奖金</th><th>⑥R·费用扣减</th><th>⑥R·均价加成</th><th>⑥R·调节前基数</th>
+<th>⑦S·销量当量</th>
+<th>⑧B·预估奖金</th>
 </tr></thead><tbody id="perfDetailBody"></tbody></table>
 </div>
 </div>
@@ -755,6 +758,9 @@ code.rpt-path{background:#f1f5f9;border-radius:6px;padding:1px 6px;font-size:12p
 <div class="card">
 <h3><i class="fas fa-user-plus"></i> 新客户开发绩效（<span data-yr></span>年 · 参数在上方「绩效参数设置」中编辑，改后即时重算）</h3>
 <div class="perf-note" id="ncPerfRuleTip">计算规则加载中…</div>
+<div id="ncPerfTierSummary" style="margin:6px 0;font-size:13px;color:#0b2b5c;">档位分布：卓越 0 人 · 达标 0 人 · 基本 0 人 · 待提升 0 人</div>
+<details id="ncPerfParamWrap"><summary>⚙️ 新客户考核参数设置（点击展开）</summary><div class="perf-param-grid" id="ncPerfParamGrid"></div></details>
+<details id="ncPerfRuleDetail"><summary>📖 计算口径说明</summary><div style="padding:8px 12px;font-size:12px;line-height:1.7;color:#475569;">单项得分 = 权重 × (实际 ÷ 目标)，按权重归一后满分 100；再按卓越/达标/基本/待提升四档系数(×1.2/×1.0/×0.8/×0.6)折算。计入奖金权重 ncPerfWeight 控制调节强度，设为 0 即关闭新客调节。参数改动即时重算，不影响基础奖金池 P 的计算。</div></details>
 <div style="overflow-x:auto;margin-top:10px;">
 <table><thead><tr>
 <th>排名</th><th>销售员</th><th>小组</th><th>新客户数</th><th>销售额(万元)</th><th>回款(万元)</th><th>树脂量(吨)</th>
@@ -1202,7 +1208,7 @@ window.onerror = function(msg, src, line, col, err){
 };
 
 /* ==================== 配置 ==================== */
-const WORKBENCH_YEAR = 2026;
+const WORKBENCH_YEAR = window.__BN_WORKBENCH_YEAR || 2026;
 const STORAGE_KEY = 'bonny_crm_data'; // 2026版沿用历史数据键，确保现有订单/回款/退货数据不丢失
 const ARCHIVE_PREFIX = 'bonny_crm_data_';
 const LEGACY_KEY = 'bonny_crm_data';
@@ -1275,13 +1281,13 @@ function defaultPerfConfig(){
     priceSplit:9000,     // 无型号订单：吨价分界(元)，<分界=铸铁，≥分界=铸钢（默认9000）
     ironPrefix:'BNZT',   // 有型号订单：以此前缀开头=铸铁，其他=铸钢（默认BNZT）
     // ===== 新客户开发绩效参数（可编辑，改后即时重算） =====
-    ncWtCount:40,        // 开发数权重分
-    ncWtSales:25,        // 新客销售额权重分
-    ncWtReceipt:20,      // 新客回款权重分
-    ncWtResin:15,        // 新客树脂量权重分
+    ncWtCount:20,        // 开发数权重分
+    ncWtSales:35,        // 新客销售额权重分
+    ncWtReceipt:25,      // 新客回款权重分
+    ncWtResin:20,        // 新客树脂量权重分
     ncTargetCount:3,     // 目标开发数(家/人·年)
     ncTargetSales:60,    // 目标新客销售额(万元/人·年)
-    ncTargetReceipt:50,  // 目标新客回款(万元/人·年)
+    ncTargetReceipt:85,  // 目标新客回款率(%)
     ncTargetResin:40,    // 目标新客树脂量(吨/人·年)
     ncCap:1.2,           // 单项得分封顶系数
     ncTierExc:110,       // 卓越档得分线
@@ -1291,13 +1297,15 @@ function defaultPerfConfig(){
     ncCoefPass:1.0,      // 达标档系数
     ncCoefBase:0.8,      // 基本档系数
     ncCoefLow:0.6,       // 待提升档系数
-    ncPerfWeight:20      // 新客绩效奖金关联强度(%)：0=不关联，100=完全按档位系数调整奖金
+    ncPerfWeight:20,     // 新客绩效奖金关联强度(%)：0=不关联，100=完全按档位系数调整奖金
+    receiptWeight:12,    // 回款率奖金调节权重(%)
+    receiptPosCap:0.30   // 回款正贡献封顶(比例0.30=30%)
   };
 }
 function defaultDebtConfig(){
   return {
     newRate:85,          // 新客户总回款率预警线(%)
-    oldRate:100,         // 老客户当年回款÷当年销售 预警线(%)
+    oldRate:95,          // 老客户当年回款÷当年销售 预警线(%)
     warnMonths:1,        // 欠款 > 月均销售额×warnMonths → 预警
     overdueMonths:2      // 欠款 > 月均销售额×overdueMonths → 逾期
   };
@@ -2635,7 +2643,8 @@ function computeNewCustPerf(row){
   const norm = wtSum > 0 ? 100/wtSum : 0;
   const sCount   = num('ncWtCount')   * norm * ratio(row.count,   num('ncTargetCount'));
   const sSales   = num('ncWtSales')   * norm * ratio(row.sales,   num('ncTargetSales'));
-  const sReceipt = num('ncWtReceipt') * norm * ratio(row.receipt, num('ncTargetReceipt'));
+  const _rcRate = safeNum(row.sales) > 0 ? safeNum(row.receipt) / safeNum(row.sales) * 100 : 0;
+  const sReceipt = num('ncWtReceipt') * norm * ratio(_rcRate, num('ncTargetReceipt'));
   const sResin   = num('ncWtResin')   * norm * ratio(row.resin,   num('ncTargetResin'));
   const total = sCount + sSales + sReceipt + sResin;
   let tier, coef;
@@ -2671,27 +2680,64 @@ function renderNewCustBySm(){
 }
 
 /* 渲染：新客户开发绩效规则说明（参数统一在「绩效参数设置」面板编辑） */
-function renderNcPerfParams(){
+function renderNcPerfRuleTip(){
   ensureConfigs();
   const cfg = data.settings.perfConfig;
   const tip = document.getElementById('ncPerfRuleTip');
   if(tip){
     tip.innerHTML = '① 单项得分 = 权重 × (实际 ÷ 目标)，最高封顶 <strong>' + cfg.ncCap + '</strong> 倍（权重和自动归一，满分100）。' +
       '② 权重：开发数 <strong>' + cfg.ncWtCount + '</strong> / 销售额 <strong>' + cfg.ncWtSales + '</strong> / 回款 <strong>' + cfg.ncWtReceipt + '</strong> / 树脂量 <strong>' + cfg.ncWtResin + '</strong>。' +
-      '③ 目标：' + cfg.ncTargetCount + ' 家 / ' + cfg.ncTargetSales + ' 万 / ' + cfg.ncTargetReceipt + ' 万 / ' + cfg.ncTargetResin + ' 吨。' +
+      '③ 目标：' + cfg.ncTargetCount + ' 家 / ' + cfg.ncTargetSales + ' 万 / ' + cfg.ncTargetReceipt + '% / ' + cfg.ncTargetResin + ' 吨。' +
       '④ 档位：≥' + cfg.ncTierExc + ' 卓越(×' + cfg.ncCoefExc + ')、≥' + cfg.ncTierPass + ' 达标(×' + cfg.ncCoefPass + ')、≥' + cfg.ncTierBase + ' 基本(×' + cfg.ncCoefBase + ')、其余 待提升(×' + cfg.ncCoefLow + ')。' +
       '⑤ 计入奖金权重 <strong>' + cfg.ncPerfWeight + '%</strong>：预估奖金 = 原奖金 × [1 + (本档系数−1) × 权重%]；设为 0 即关闭新客调节、奖金恢复原逻辑。' +
       '⑥ 参数请在上方「绩效参数设置」面板中修改（新客·开头的 17 项），改后即时重算。';
   }
 }
 
+/* 渲染：新客户开发绩效参数（16项，权重/目标值/档位系数三组） */
+function renderNcPerfParams(){
+  const g = document.getElementById('ncPerfParamGrid'); if(!g) return;
+  ensureConfigs();
+  const cfg = data.settings.perfConfig;
+  const inp = f=>'<div class="param-item"><label>' + f.l + '</label><input type="number" data-key="' + f.k + '" value="' + cfg[f.k] + '" step="any" onchange="updatePerfParam(\'' + f.k + '\',this.value)"></div>';
+  const grp = (title,fields)=>'<div class="perf-param-group"><h4>' + title + '</h4>' + fields.map(inp).join('') + '</div>';
+  g.innerHTML =
+    grp('权重', [
+      {k:'ncWtCount',   l:'开发数权重'},
+      {k:'ncWtSales',   l:'销售额权重'},
+      {k:'ncWtReceipt', l:'回款权重'},
+      {k:'ncWtResin',   l:'树脂量权重'}
+    ]) +
+    grp('目标值', [
+      {k:'ncTargetCount',   l:'目标开发数(家)'},
+      {k:'ncTargetSales',   l:'目标销售额(万元)'},
+      {k:'ncTargetReceipt', l:'目标新客回款率(%)'},
+      {k:'ncTargetResin',   l:'目标树脂量(吨)'},
+      {k:'ncCap',           l:'单项封顶系数'}
+    ]) +
+    grp('档位与系数', [
+      {k:'ncTierExc',   l:'卓越档得分线'},
+      {k:'ncTierPass',  l:'达标档得分线'},
+      {k:'ncTierBase',  l:'基本档得分线'},
+      {k:'ncCoefExc',   l:'卓越档系数'},
+      {k:'ncCoefPass',  l:'达标档系数'},
+      {k:'ncCoefBase',  l:'基本档系数'},
+      {k:'ncCoefLow',   l:'待提升档系数'}
+    ]);
+}
+
 /* 渲染：新客户开发绩效明细表（tab6） */
 function renderNcPerf(){
   try{
-    renderNcPerfParams();
+    renderNcPerfRuleTip();
     const tb = document.getElementById('ncPerfBody'); if(!tb) return;
     const rows = getNewCustBySalesman().map(r=>Object.assign({}, r, computeNewCustPerf(r)));
     rows.sort((a,b)=>b.total - a.total);
+    const tsEl = document.getElementById('ncPerfTierSummary');
+    if(tsEl){
+      const cnt = t=>rows.filter(r=>r.tier===t).length;
+      tsEl.innerHTML = '档位分布：卓越 <strong>' + cnt('卓越') + '</strong> 人 · 达标 <strong>' + cnt('达标') + '</strong> 人 · 基本 <strong>' + cnt('基本') + '</strong> 人 · 待提升 <strong>' + cnt('待提升') + '</strong> 人';
+    }
     if(!rows.length){ tb.innerHTML = '<tr><td colspan="14" style="text-align:center;color:#94a3b8;padding:20px;">暂无新客户数据</td></tr>'; return; }
     tb.innerHTML = rows.map((r,i)=>`<tr${i===0?' style="background:#eef2ff;"':''}>
       <td>${i+1}</td>
@@ -3219,7 +3265,7 @@ function computeDebtWarnings(){
     const rules = [];
     let level = 0; // 0 健康 1 预警 2 逾期
     // 规则一：回款健康度
-    const rateLine = isOld ? (dc.oldRate||100) : (dc.newRate||85);
+    const rateLine = isOld ? (safeNum(dc.oldRate)||95) : (safeNum((data.settings.perfConfig||{}).ncTargetReceipt)||85);
     if(ys>0 && rate < rateLine){ rules.push('回款率'+rate+'%<'+rateLine+'%'); level = Math.max(level,1); }
     else if(ys>0 && rate >= 100){ rules.push('回款健康'); }
     // 规则二：欠款规模
@@ -3337,7 +3383,7 @@ function computeBonusPool(){
   return {target:target, totalResin:Math.round(cumulative*100)/100, hitMonth:hitMonth, exceedSales:Math.round(exceedSalesRaw*100)/100, exceedSalesRaw:exceedSalesRaw, pool:Math.round(poolRaw*100)/100, poolRaw:poolRaw, baseBonus:safeNum(cfg.baseBonus), rate:safeNum(cfg.exceedRate)};
 }
 
-/* ===== 管理者不参与绩效分配：业绩仍计入团队总盘，其份额留存公司、不转他人 ===== */
+/* ===== 兼容旧配置的保留常量（当前分配逻辑已不再使用，全员统一分配） ===== */
 const PERF_EXCLUDED_NAMES = ['池绍华'];
 
 /* ===== 2027 绩效分配：个人分配 ===== */
@@ -3355,35 +3401,63 @@ function computePerfAllocation(){
   const ncMap = {};
   try{ getNewCustBySalesman().forEach(nr=>{ ncMap[nr.name] = nr; }); }catch(e){}
   const ncLinkW = safeNum(cfg.ncPerfWeight)/100; // 关联强度 0~1；0=不影响原奖金，100=完全按档位系数调整
+  const dc = data.settings.debtConfig || defaultDebtConfig();
+  const wAvg=safeNum(cfg.avgBonusRate)/100, wPay=safeNum(cfg.receiptWeight)/100,
+        wExp=safeNum(cfg.deductRate)/100, wNc=safeNum(cfg.ncPerfWeight)/100,
+        posCap=safeNum(cfg.receiptPosCap), redLine=safeNum(cfg.expenseRedLine);
+  const P = (poolInfo.poolRaw!==undefined?poolInfo.poolRaw:poolInfo.pool)||0;
+  const _ctCache={};
+  const _ct=cn=>{ if(_ctCache[cn]===undefined){ const c=safeArr(data.customers).find(x=>x&&x.name===cn); _ctCache[cn]= c?getCustType(c):'old'; } return _ctCache[cn]; };
+  const smAgg={};
+  const _ensureAgg=nm=>{ if(!smAgg[nm]) smAgg[nm]={newSales:0,oldSales:0,newRc:0,oldRc:0}; return smAgg[nm]; };
+  safeArr(data.orders).forEach(o=>{ if(!(o.date||'').startsWith(y+'-')) return; const rs=getOrderSalesman(o); if(!rs) return; const a=_ensureAgg(rs); if(_ct(o.customer)==='new') a.newSales+=safeNum(o.total); else a.oldSales+=safeNum(o.total); });
+  safeArr(data.payments).forEach(p=>{ if(!(p.date||'').startsWith(y+'-')) return; const rs=getPaymentSalesman(p); if(!rs) return; const a=_ensureAgg(rs); if(_ct(p.customer)==='new') a.newRc+=safeNum(p.amount); else a.oldRc+=safeNum(p.amount); });
+  safeArr(data.returns).forEach(r=>{ if(!(r.date||'').startsWith(y+'-')) return; const rs=getReturnSalesman(r); if(!rs) return; const a=_ensureAgg(rs); const amt=safeNum(r.amount); if(_ct(r.customer)==='new'){ a.newSales-=amt; a.newRc-=amt; } else { a.oldSales-=amt; a.oldRc-=amt; } });
   safeArr(data.salesmen).forEach(s=>{
-    const nm = s.name;
-    if(PERF_EXCLUDED_NAMES.indexOf(nm) >= 0) return; // 管理者不参与绩效分配（业绩仍计入团队总盘）
+    const nm=s.name;
     const p = rt.person[nm] || {iron:0, steel:0, ironAmt:0, steelAmt:0};
-    const qty = p.iron + p.steel;
+    const qty = p.iron+p.steel;
     const share = teamTotal>0 ? qty/teamTotal : 0;
-    const baseShare = (poolInfo.poolRaw !== undefined ? poolInfo.poolRaw : poolInfo.pool) * share;
-    const exp = getSalesmanYearExpense(nm, y);
-    const salesWan = getSalesmanYearSales(nm, y);
+    const baseShare = P*share;
+    const exp = getSalesmanYearExpense(nm,y);
+    const salesWan = getSalesmanYearSales(nm,y);
     const expPct = salesWan>0 ? exp/(salesWan*10000)*100 : 0;
-    const redLine = safeNum(cfg.expenseRedLine);
-    let deduct = 0;
-    if(expPct > redLine && redLine>0){ const over = (expPct-redLine)/redLine; deduct = baseShare * over * safeNum(cfg.deductRate)/100; }
-    let addon = 0;
-    const ironAvg = p.iron>0 ? p.ironAmt/p.iron : 0;
-    const steelAvg = p.steel>0 ? p.steelAmt/p.steel : 0;
+    let deduct=0; if(expPct>redLine && redLine>0){ const over=(expPct-redLine)/redLine; deduct=baseShare*over*safeNum(cfg.deductRate)/100; }
+    let addon=0;
+    const ironAvg = p.iron>0?p.ironAmt/p.iron:0;
+    const steelAvg = p.steel>0?p.steelAmt/p.steel:0;
     const bonusRate = safeNum(cfg.avgBonusRate);
-    if(teamIronAvg>0 && ironAvg>0 && ironAvg>teamIronAvg) addon += baseShare * (ironAvg-teamIronAvg)/teamIronAvg * bonusRate/100;
-    if(teamSteelAvg>0 && steelAvg>0 && steelAvg>teamSteelAvg) addon += baseShare * (steelAvg-teamSteelAvg)/teamSteelAvg * bonusRate/100;
-    const finalBase = baseShare - deduct + addon; // 原奖金逻辑：完全保留
-    // 新客调节：final = 原final × [1 + (档位系数-1) × 关联强度]
+    if(teamIronAvg>0&&ironAvg>0&&ironAvg>teamIronAvg) addon+=baseShare*(ironAvg-teamIronAvg)/teamIronAvg*bonusRate/100;
+    if(teamSteelAvg>0&&steelAvg>0&&steelAvg>teamSteelAvg) addon+=baseShare*(steelAvg-teamSteelAvg)/teamSteelAvg*bonusRate/100;
+    const finalBase = baseShare-deduct+addon;
     const nr = ncMap[nm];
-    const ncInfo = nr ? computeNewCustPerf(nr) : {total:0, tier:'待提升', coef:safeNum(cfg.ncCoefLow)};
-    const ncFactor = 1 + (ncInfo.coef - 1) * ncLinkW;
-    const final = finalBase * ncFactor;
-    rows.push({name:nm, group:s.group||'未分组', qty:Math.round(qty*100)/100, share:share, ironAvg:ironAvg, steelAvg:steelAvg, expPct:expPct, base:baseShare, deduct:deduct, addon:addon, ncTotal:ncInfo.total, ncTier:ncInfo.tier, ncCoef:ncInfo.coef, ncFactor:ncFactor, finalBase:finalBase, final:final});
+    const ncInfo = nr ? computeNewCustPerf(nr) : {total:0,tier:'待提升',coef:safeNum(cfg.ncCoefLow)};
+    const ncFactor = 1+(ncInfo.coef-1)*safeNum(cfg.ncPerfWeight)/100;
+    const final = finalBase*ncFactor;
+    const rIron = teamIronAvg>0&&ironAvg>0?(ironAvg-teamIronAvg)/teamIronAvg:0;
+    const rSteel = teamSteelAvg>0&&steelAvg>0?(steelAvg-teamSteelAvg)/teamSteelAvg:0;
+    const rAvg = qty>0?(p.iron*rIron+p.steel*rSteel)/qty:0;
+    const a = smAgg[nm]||{newSales:0,oldSales:0,newRc:0,oldRc:0};
+    const totSales = a.newSales+a.oldSales;
+    const newShare = totSales>0?a.newSales/totSales:0;
+    const payBase = newShare*(safeNum(dc.newRate)||85)/100 + (1-newShare)*(safeNum(dc.oldRate)||95)/100;
+    const totRc = a.newRc+a.oldRc;
+    const payRate = totSales>0?totRc/totSales:0;
+    let rPay = payBase>0?(payRate-payBase)/payBase:0;
+    rPay = Math.min(rPay, posCap);
+    let rExp = redLine>0?-(expPct-redLine)/redLine:0;
+    rExp = Math.min(rExp, 0);
+    const k = ncInfo.total>0?ncInfo.coef:0;
+    const rNc = k-1;
+    const R = wAvg*rAvg + wPay*rPay + wExp*rExp + wNc*rNc;
+    let S = qty*(1+R); if(!isFinite(S)||S<0) S=0;
+    rows.push({name:nm, group:s.group||'未分组', qty:Math.round(qty*100)/100, share:share, ironAvg:ironAvg, steelAvg:steelAvg, expPct:expPct, base:baseShare, deduct:deduct, addon:addon, ncTotal:ncInfo.total, ncTier:ncInfo.tier, ncCoef:ncInfo.coef, ncFactor:ncFactor, finalBase:finalBase, final:final, rAvg:rAvg, rPay:rPay, rExp:rExp, k:k, R:R, S:S, payRate:payRate, payBase:payBase, B:0});
   });
-  rows.sort((a,b)=>b.final-a.final);
-  return {poolInfo:poolInfo, teamTotal:teamTotal, teamIronAvg:teamIronAvg, teamSteelAvg:teamSteelAvg, rows:rows};
+  const sumS = rows.reduce((a,r)=>a+r.S,0);
+  if(sumS>0 && P>0){ rows.forEach(r=>{ r.B = P*r.S/sumS; }); }
+  else { rows.forEach(r=>{ r.B = 0; }); }
+  rows.sort((a,b)=>b.B-a.B);
+  return {poolInfo:poolInfo, teamTotal:teamTotal, teamIronAvg:teamIronAvg, teamSteelAvg:teamSteelAvg, P:P, sumS:sumS, rows:rows};
 }
 
 /* ===== 2027 绩效分配：参数面板 ===== */
@@ -3391,33 +3465,27 @@ function renderPerfParams(){
   const g = document.getElementById('perfParamGrid'); if(!g) return;
   ensureConfigs();
   const cfg = data.settings.perfConfig;
-  const fields = [
-    {k:'baseBonus', l:'基础团队奖金(万元)'},
-    {k:'exceedRate', l:'超额提成比例(%)'},
-    {k:'expenseRedLine', l:'费用占比红线(%)'},
-    {k:'deductRate', l:'费用扣减系数(%)'},
-    {k:'avgBonusRate', l:'均价加成系数(%)'},
-    {k:'priceSplit', l:'铸铁/铸钢吨价分界(元)'},
-    {k:'ironPrefix', l:'铸铁型号前缀'},
-    {k:'ncWtCount',   l:'新客·开发数权重'},
-    {k:'ncWtSales',   l:'新客·销售额权重'},
-    {k:'ncWtReceipt', l:'新客·回款权重'},
-    {k:'ncWtResin',   l:'新客·树脂量权重'},
-    {k:'ncTargetCount',   l:'新客·目标开发数(家)'},
-    {k:'ncTargetSales',   l:'新客·目标销售额(万元)'},
-    {k:'ncTargetReceipt', l:'新客·目标回款(万元)'},
-    {k:'ncTargetResin',   l:'新客·目标树脂量(吨)'},
-    {k:'ncCap',       l:'新客·单项封顶系数'},
-    {k:'ncTierExc',   l:'新客·卓越档得分线'},
-    {k:'ncTierPass',  l:'新客·达标档得分线'},
-    {k:'ncTierBase',  l:'新客·基本档得分线'},
-    {k:'ncCoefExc',   l:'新客·卓越档系数'},
-    {k:'ncCoefPass',  l:'新客·达标档系数'},
-    {k:'ncCoefBase',  l:'新客·基本档系数'},
-    {k:'ncCoefLow',   l:'新客·待提升档系数'},
-    {k:'ncPerfWeight',l:'新客·计入奖金权重(%)'}
-  ];
-  g.innerHTML = fields.map(f=>'<div class="param-item"><label>' + f.l + '</label><input type="' + (f.k==='ironPrefix'?'text':'number') + '" value="' + cfg[f.k] + '" step="any" onchange="updatePerfParam(\'' + f.k + '\',this.value)"></div>').join('');
+  const inp = f=>'<div class="param-item"><label>' + f.l + '</label><input type="' + (f.k==='ironPrefix'?'text':'number') + '" data-key="' + (f.k==='ncPerfWeight'?'perfNewCustWeight':f.k) + '" value="' + (f.k==='receiptPosCap' ? (cfg[f.k]*100) : cfg[f.k]) + '" step="any" onchange="updatePerfParam(\'' + f.k + '\',this.value)"></div>';
+  const grp = (title,fields)=>'<div class="perf-param-group"><h4>' + title + '</h4>' + fields.map(inp).join('') + '</div>';
+  g.innerHTML =
+    grp('① 奖金池规则', [
+      {k:'baseBonus', l:'基础团队奖金(万元)'},
+      {k:'exceedRate', l:'超额提成比例(%)'}
+    ]) +
+    grp('② 个人调节规则', [
+      {k:'expenseRedLine', l:'费用占比红线(%)'},
+      {k:'deductRate', l:'费用扣减系数(%)'},
+      {k:'avgBonusRate', l:'均价加成系数(%)'},
+      {k:'receiptWeight', l:'回款率奖金权重(%)'},
+      {k:'receiptPosCap', l:'回款正贡献封顶(%)'},
+      {k:'ncPerfWeight',l:'新客·计入奖金权重(%)'}
+    ]) +
+    '<details class="perf-param-group" open="false"><summary><h4 style="display:inline">③ 铸铁铸钢判定（点击展开）</h4></summary>' +
+      [
+        {k:'priceSplit', l:'铸铁/铸钢吨价分界(元)'},
+        {k:'ironPrefix', l:'铸铁型号前缀'}
+      ].map(inp).join('') + '</details>' +
+    grp('④ 新客调节开关', []).replace('</div></div>','<div class="param-hint" style="color:#94a3b8;font-size:12px;padding:4px 0;">新客户考核参数已移至「新客户开发绩效」卡片内，请在下方「⚙️ 新客户考核参数设置」中编辑。</div></div>');
   const rb = document.getElementById('perfRuleBase'); if(rb) rb.textContent = cfg.baseBonus;
   const re = document.getElementById('perfRuleExceed'); if(re) re.textContent = cfg.exceedRate;
   const rp = document.getElementById('perfRulePrefix'); if(rp) rp.textContent = cfg.ironPrefix;
@@ -3426,7 +3494,8 @@ function renderPerfParams(){
 function updatePerfParam(k,v){
   ensureConfigs();
   const numKeys = ['baseBonus','exceedRate','expenseRedLine','deductRate','avgBonusRate','priceSplit','ncWtCount','ncWtSales','ncWtReceipt','ncWtResin','ncTargetCount','ncTargetSales','ncTargetReceipt','ncTargetResin','ncCap','ncTierExc','ncTierPass','ncTierBase','ncCoefExc','ncCoefPass','ncCoefBase','ncCoefLow','ncPerfWeight'];
-  if(numKeys.indexOf(k) >= 0) data.settings.perfConfig[k] = parseFloat(v)||0;
+  if(k === 'receiptPosCap') data.settings.perfConfig[k] = (parseFloat(v)||0)/100;
+  else if(numKeys.indexOf(k) >= 0) data.settings.perfConfig[k] = parseFloat(v)||0;
   else data.settings.perfConfig[k] = String(v||'');
   saveData(); renderPerformance(); renderDashboard(); try{ renderCleaning(); }catch(e){}
 }
@@ -3435,6 +3504,7 @@ function updatePerfParam(k,v){
 function renderPerformance(){
   try{
     renderPerfParams();
+    renderNcPerfParams();
     renderNcPerf();
     const r = computePerfAllocation();
     const pi = r.poolInfo;
@@ -3450,27 +3520,49 @@ function renderPerformance(){
     }
     const note = document.getElementById('perfNote');
     if(note){
-      note.innerHTML = '奖金池 = 基础奖金 <strong>' + pi.baseBonus + ' 万</strong>' + (pi.hitMonth!==null ? ' + 超额销售额 <strong>' + pi.exceedSales + ' 万</strong> × <strong>' + pi.rate + '%</strong> = <strong>' + pi.pool + ' 万</strong>' : '（树脂目标未达成，暂为 0）') + '　|　团队树脂均价：铸铁 <strong>' + (r.teamIronAvg>0?Math.round(r.teamIronAvg*10000)+' 元/吨':'-') + '</strong>、铸钢 <strong>' + (r.teamSteelAvg>0?Math.round(r.teamSteelAvg*10000)+' 元/吨':'-') + '</strong>';
+      const _pc = data.settings.perfConfig || {};
+      const _wsum = (safeNum(_pc.avgBonusRate)+safeNum(_pc.receiptWeight)+safeNum(_pc.deductRate)+safeNum(_pc.ncPerfWeight))/100;
+      const _wWarn = _wsum > 0.8 ? '<div style="background:#fef9c3;color:#854d0e;border:1px solid #fde68a;padding:6px 10px;border-radius:6px;margin-bottom:8px;">⚠️ 个人调节权重合计 '+Math.round(_wsum*100)+'% 已超过 80%，调节幅度可能放大，请确认口径（不影响保存）。</div>' : '';
+      const _sWarn = r.sumS === 0 ? '<div style="background:#fef2f2;color:#991b1b;border:1px solid #fecaca;padding:6px 10px;border-radius:6px;margin-bottom:8px;font-weight:700;">本年度无有效销量，奖金池不发放</div>' : '';
+      note.innerHTML = _wWarn + _sWarn +
+        '<div style="line-height:1.9;">' +
+        '<div>① 奖金池 P = 基础奖金 <strong>' + pi.baseBonus + ' 万</strong>' + (pi.hitMonth!==null ? ' + 超额销售额 <strong>' + pi.exceedSales + ' 万</strong> × <strong>' + pi.rate + '%</strong> = <strong>' + pi.pool + ' 万</strong>' : '（树脂目标未达成，暂为 0）') + '。</div>' +
+        '<div>② 团队树脂均价：铸铁 <strong>' + (r.teamIronAvg>0?Math.round(r.teamIronAvg*10000)+' 元/吨':'-') + '</strong>、铸钢 <strong>' + (r.teamSteelAvg>0?Math.round(r.teamSteelAvg*10000)+' 元/吨':'-') + '</strong>，作为均价偏差比较基准。</div>' +
+        '<div>③ 销量：按各人树脂销量占比分摊基础奖金，销量越多、基础份额越大。</div>' +
+        '<div>④ 均价偏差：高于团队均价的部分按系数加成，低于则不加成。</div>' +
+        '<div>⑤ 费用偏差：费用占销售比超红线按比例扣减，未超不扣。</div>' +
+        '<div>⑥ 新客调节：按新客开发档位系数调整，ncPerfWeight 控制强度、设为 0 即关闭。</div>' +
+        '<div>⑦ Σ个人奖金 = 奖金池；<strong>池绍华按普通销售员规则参与分配</strong>，不设管理者剔除、不留存。</div>' +
+        '</div>';
     }
     const tb = document.getElementById('perfDetailBody');
     if(tb){
-      if(!r.rows.length){ tb.innerHTML = '<tr><td colspan="15" style="text-align:center;color:#94a3b8;padding:20px;">暂无销售员数据</td></tr>'; }
+      if(!r.rows.length){ tb.innerHTML = '<tr><td colspan="17" style="text-align:center;color:#94a3b8;padding:20px;">暂无销售员数据</td></tr>'; }
       else{
         const redLine = safeNum(data.settings.perfConfig.expenseRedLine);
         tb.innerHTML = r.rows.map((x,i)=>{
           return '<tr' + (i===0?' style="background:#eef2ff;"':'') + '>' +
             '<td>' + (i+1) + '</td><td><strong>' + x.name + '</strong></td><td><span class="badge-group ' + getGroupBadgeClass(x.group) + '">' + x.group + '</span></td>' +
-            '<td style="color:#2563eb;">' + x.qty + '</td><td>' + Math.round(x.share*1000)/10 + '%</td>' +
-            '<td>' + (x.ironAvg>0?Math.round(x.ironAvg*10000):'-') + '</td><td>' + (x.steelAvg>0?Math.round(x.steelAvg*10000):'-') + '</td>' +
-            '<td style="color:' + (x.expPct>redLine?'#dc2626':'#0b2b5c') + ';font-weight:600;">' + (x.expPct>0?Math.round(x.expPct*100)/100+'%':'—') + '</td>' +
-            '<td>' + Math.round(x.base*100)/100 + '</td>' +
+            /* ①销量 */ '<td style="color:#2563eb;">' + x.qty + '</td><td>' + Math.round(x.share*1000)/10 + '%</td>' +
+            /* ②均价偏差 */ '<td>' + (x.ironAvg>0?Math.round(x.ironAvg*10000):'-') + '</td><td>' + (x.steelAvg>0?Math.round(x.steelAvg*10000):'-') + '</td>' +
+            /* ③回款率 */ '<td>'+(x.payRate>0?Math.round(x.payRate*1000)/10+'%':'—')+'</td>' +
+            /* ④费用偏差 */ '<td style="color:' + (x.expPct>redLine?'#dc2626':'#0b2b5c') + ';font-weight:600;">' + (x.expPct>0?Math.round(x.expPct*100)/100+'%':'—') + '</td>' +
+            /* ⑤新客系数/档位 */ '<td style="text-align:center;color:' + (x.ncFactor>1?'#16a34a':x.ncFactor<1?'#dc2626':'#64748b') + ';">×' + (Math.round(x.ncFactor*1000)/1000) + '</td>' +
+            '<td style="text-align:center;font-weight:600;color:' + (x.ncTier==='卓越'?'#16a34a':x.ncTier==='达标'?'#2563eb':'#b45309') + ';">' + x.ncTier + '</td>' +
+            /* ⑥R 构成 */ '<td>' + Math.round(x.base*100)/100 + '</td>' +
             '<td style="color:#dc2626;">' + (x.deduct>0?'-'+Math.round(x.deduct*100)/100:'0') + '</td>' +
             '<td style="color:#16a34a;">' + (x.addon>0?'+'+Math.round(x.addon*100)/100:'0') + '</td>' +
             '<td style="color:#64748b;">' + Math.round(x.finalBase*100)/100 + '</td>' +
-            '<td style="text-align:center;font-weight:600;color:' + (x.ncTier==='卓越'?'#16a34a':x.ncTier==='达标'?'#2563eb':'#b45309') + ';">' + x.ncTier + '</td>' +
-            '<td style="text-align:center;color:' + (x.ncFactor>1?'#16a34a':x.ncFactor<1?'#dc2626':'#64748b') + ';">×' + (Math.round(x.ncFactor*1000)/1000) + '</td>' +
-            '<td style="font-weight:700;color:#0b2b5c;">' + Math.round(x.final*100)/100 + '</td></tr>';
+            /* ⑦S 销量当量 */ '<td>'+Math.round(x.S*100)/100+'</td>' +
+            /* ⑧B 预估奖金 */ '<td style="font-weight:700;color:#0b2b5c;">'+Math.round(x.B*100)/100+'</td></tr>';
         }).join('');
+        let sumB = r.rows.reduce((a,x)=>a+(x.B||0),0);
+        let diffFen = Math.round((r.P - sumB)*100);
+        if(diffFen !== 0 && r.rows.length){ const order=r.rows.map((x,i)=>({i,frac:Math.abs(((x.B*100)%1))})).sort((a,b)=>b.frac-a.frac); for(let n=0;n<Math.abs(diffFen);n++){ const idx=order[n%order.length].i; r.rows[idx].B += diffFen>0?0.01:-0.01; } }
+        const sumB2 = r.rows.reduce((a,x)=>a+x.B,0);
+        const ok = Math.abs(r.P - sumB2) < 0.0001;
+        tb.innerHTML += '<tr id="perfReconcileRow" style="background:'+(ok?'#f0fdf4':'#fef2f2')+';font-weight:700;"><td colspan="17" style="text-align:center;">奖金池 P = '+r.P.toFixed(2)+' 万元 ｜ Σ个人奖金 = '+sumB2.toFixed(2)+' 万元 ｜ 差额 = '+((r.P-sumB2)*10000).toFixed(2)+' 元 ｜ '+(ok?'✓ 对账通过':'✗ 对账失败')+'</td></tr>';
+        if(!ok) console.warn('[绩效对账失败]', r.P, sumB2);
       }
     }
   }catch(e){ console.error('❌ renderPerformance 出错:', e); showDebug('绩效分配: ' + e.message); }
@@ -5853,6 +5945,12 @@ if(sessionStorage.getItem('bonny_logged') === '1'){
   document.getElementById('appContainer').style.display = 'none';
 }
 document.getElementById('loginPwd').addEventListener('keydown', e=>{ if(e.key === 'Enter') doLogin(); });
+/* __bnVerify: 只读调试桥，不写 data、不触发保存、不暴露密码 */
+window.__bnVerify = {
+  snapshot: function(){ try { const s = JSON.parse(JSON.stringify(data)); if (s && s.settings) delete s.settings.adminPassword; return s; } catch(e){ return {error:String(e)}; } },
+  pool: function(){ try { return computeBonusPool.apply(null, arguments); } catch(e){ return {error:String(e)}; } },
+  alloc: function(){ try { return computePerfAllocation.apply(null, arguments); } catch(e){ return {error:String(e)}; } }
+};
 </script>
 </body>
 </html>
