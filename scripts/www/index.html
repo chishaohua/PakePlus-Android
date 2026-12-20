@@ -335,6 +335,192 @@ code.rpt-path{background:#f1f5f9;border-radius:6px;padding:1px 6px;font-size:12p
 @media(max-width:900px){.ctl-summary-grid{grid-template-columns:repeat(3,1fr);}.ctl-rules-grid{grid-template-columns:1fr;}.ctl-query-row{grid-template-columns:1fr;}}
 @media(max-width:520px){.ctl-summary-grid{grid-template-columns:1fr 1fr;}.ctl-toolbar .ctl-field{min-width:100%;}}
 </style>
+<style>
+/* ===================== V3 侧栏改版 · 2026-12 ===================== */
+body{background:#eef2f8;padding:0;}
+.app{display:flex;align-items:stretch;max-width:none;margin:0;padding:0;border-radius:0;box-shadow:none;background:#eef2f8;min-height:100vh;}
+/* --- 侧栏 --- */
+.side{position:sticky;top:0;height:100vh;width:88px;flex:0 0 88px;display:flex;flex-direction:column;padding:14px 8px 10px;
+  background:radial-gradient(520px 300px at 0% 0%,rgba(47,124,246,.26),transparent 62%),linear-gradient(178deg,#06182f,#0a2647 52%,#08203c);
+  overflow:hidden;z-index:90;transition:width .22s ease,flex-basis .22s ease;}
+.app.side-open .side{width:238px;flex-basis:238px;}
+.side-brand{display:flex;align-items:center;gap:10px;padding:2px 4px 12px;}
+.brand-logo{width:36px;height:36px;flex:0 0 36px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;font-size:18px;
+  background:linear-gradient(140deg,#4f9dff,#1b5fd0);box-shadow:0 8px 18px rgba(47,124,246,.42);}
+.brand-tx{display:none;min-width:0;}
+.app.side-open .brand-tx{display:block;}
+.brand-tx b{display:block;color:#fff;font-size:14.5px;font-weight:700;white-space:nowrap;}
+.brand-tx span{display:block;color:rgba(255,255,255,.45);font-size:10px;letter-spacing:.8px;margin-top:1px;white-space:nowrap;}
+.side-toggle{flex:0 0 auto;height:24px;margin:0 4px 8px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.07);
+  color:rgba(255,255,255,.62);border-radius:8px;font-size:11px;cursor:pointer;transition:.16s;}
+.side-toggle:hover{background:rgba(255,255,255,.16);color:#fff;}
+.side-toggle i{transition:transform .22s;}
+.app.side-open .side-toggle i{transform:rotate(180deg);}
+.tabs.side-nav{display:flex;flex-direction:column;flex-wrap:nowrap;gap:3px;width:auto;margin:0;padding:0;border-radius:0;background:none;
+  flex:1;overflow-y:auto;overflow-x:hidden;}
+.tabs.side-nav::-webkit-scrollbar{width:0;}
+.nav-group{display:none;font-size:10px;letter-spacing:1.1px;color:rgba(255,255,255,.3);font-weight:700;padding:10px 10px 3px;white-space:nowrap;}
+.app.side-open .nav-group{display:block;}
+.nav-sep{height:1px;flex:0 0 1px;background:rgba(255,255,255,.09);margin:6px 10px;}
+.app.side-open .nav-sep{display:none;}
+.tabs.side-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;height:auto;flex:0 0 auto;
+  padding:8px 2px;border:0;border-radius:12px;background:transparent;box-shadow:none;color:rgba(255,255,255,.72);
+  font-size:10.5px;font-weight:600;line-height:1.1;cursor:pointer;transition:background .16s,color .16s;}
+.tabs.side-nav button i{font-size:16px;line-height:1;}
+.tabs.side-nav button span{display:block;white-space:nowrap;}
+.tabs.side-nav button:hover{background:rgba(255,255,255,.08);color:#fff;}
+.tabs.side-nav button.active{background:linear-gradient(96deg,rgba(47,124,246,.95),rgba(27,95,208,.72));color:#fff;
+  box-shadow:0 8px 20px rgba(27,95,208,.42);}
+.app.side-open .tabs.side-nav button{flex-direction:row;justify-content:flex-start;gap:11px;height:40px;padding:0 12px;
+  font-size:13px;font-weight:500;border-radius:11px;}
+.app.side-open .tabs.side-nav button i{font-size:15px;}
+.side-foot{margin-top:8px;padding-top:9px;border-top:1px solid rgba(255,255,255,.09);display:flex;flex-direction:column;gap:6px;}
+.side-foot .row{display:flex;flex-direction:column;gap:5px;}
+.app.side-open .side-foot .row{flex-direction:row;gap:6px;}
+.side-foot button{flex:1;height:28px;padding:0 4px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.05);
+  color:rgba(255,255,255,.7);border-radius:8px;cursor:pointer;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:7px;}
+.side-foot button:hover{background:rgba(255,255,255,.15);color:#fff;}
+.side-foot button span{display:none;white-space:nowrap;}
+.app.side-open .side-foot button span{display:inline;}
+.side-foot .sync-lamp{display:flex;justify-content:center;width:100%;margin:0;padding:6px 0;border:0;border-radius:8px;background:rgba(255,255,255,.05);}
+.side-foot .sync-lamp .lamp-text{display:none;color:rgba(255,255,255,.65);font-size:11px;}
+.app.side-open .side-foot .sync-lamp .lamp-text{display:inline;}
+/* --- 主区 --- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:#eef2f8;}
+.topbar{position:sticky;top:0;z-index:70;flex:0 0 64px;height:64px;display:flex;align-items:center;gap:10px;padding:0 20px;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid #e6edf7;}
+.crumb{flex:0 0 auto;min-width:0;margin-right:auto;}
+.crumb .p{font-size:11px;color:#93a4ba;letter-spacing:.2px;white-space:nowrap;}
+.crumb h2{font-size:16.5px;font-weight:700;color:#0d1f36;margin:1px 0 0;white-space:nowrap;}
+.crumb h2 em{font-style:normal;font-size:12.5px;font-weight:600;color:#2f7cf6;}
+.content{padding:18px 22px 28px;}
+.content>.panel{margin:0;}
+/* --- 全局检索 --- */
+.gsearch{position:relative;flex:0 0 320px;width:320px;height:36px;display:flex;align-items:center;gap:8px;
+  padding:0 12px;border-radius:20px;background:#f2f6fc;border:1px solid #e6edf7;transition:.16s;}
+.gsearch:focus-within{background:#fff;border-color:#a7cbfa;box-shadow:0 0 0 3px rgba(47,124,246,.1);}
+.gsearch>i{color:#93a4ba;font-size:12px;flex:0 0 auto;}
+.gsearch input{flex:1;min-width:0;height:32px;padding:0;border:0;background:transparent;font-size:13px;color:#0d1f36;}
+.gsearch input:focus{outline:none;box-shadow:none;}
+.gs-kbd{flex:0 0 auto;font-size:10px;color:#9aa9bd;background:#fff;border:1px solid #e3ebf6;border-radius:5px;padding:1px 5px;}
+.gs-panel{position:absolute;top:44px;left:0;right:0;display:none;max-height:430px;overflow:auto;padding:6px;z-index:200;
+  background:#fff;border:1px solid #e8eef6;border-radius:14px;box-shadow:0 18px 44px rgba(15,42,80,.16);}
+.gs-panel.on{display:block;}
+.gs-group{font-size:10.5px;font-weight:700;letter-spacing:.6px;color:#93a4ba;padding:8px 10px 4px;}
+.gs-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;cursor:pointer;}
+.gs-item.act,.gs-item:hover{background:#f2f7ff;}
+.gs-item .gi{width:26px;height:26px;flex:0 0 26px;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:700;background:#eaf2ff;color:#1b5fd0;}
+.gs-item .gt2{min-width:0;}
+.gs-item .gt2 b{display:block;font-size:12.5px;font-weight:600;color:#0d1f36;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gs-item .gt2 span{display:block;font-size:11px;color:#8a9ab0;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gs-empty{padding:18px 10px;text-align:center;color:#93a4ba;font-size:12.5px;}
+.topbar-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex:0 0 auto;}
+.topbar .btn{height:34px;padding:0 12px;border-radius:18px;font-size:12.5px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+.year-pill{width:auto;height:34px;padding:0 10px;border-radius:18px;font-weight:700;font-size:12.5px;color:#0c4a6e;background:#f0f9ff;border:1px solid #cfe8fb;cursor:pointer;}
+/* --- 卡片 / 表单 / 表格视觉升级 --- */
+.card{background:#fff;border:1px solid #e8eef6;border-radius:16px;box-shadow:0 6px 20px rgba(15,42,80,.05);padding:16px 18px;margin-bottom:16px;}
+.card h3{font-size:15px;font-weight:700;color:#0d1f36;}
+.card h3 i{color:#2f7cf6;}
+.cockpit-section{background:#fff;border:1px solid #e8eef6;border-radius:16px;box-shadow:0 6px 20px rgba(15,42,80,.05);padding:16px 18px;}
+.kpi{background:#fff;border:1px solid #e8eef6;border-radius:14px;box-shadow:0 6px 18px rgba(15,42,80,.05);}
+.kpi .value{color:#0d1f36;}
+.kpi .label{color:#5b6f88;}
+input,select{padding:7px 11px;border-radius:9px;border:1px solid #dbe5f2;font-size:13.5px;background:#fff;color:#0d1f36;}
+input:focus,select:focus{outline:none;border-color:#8fbcfb;box-shadow:0 0 0 3px rgba(47,124,246,.12);}
+.btn{border-radius:10px;font-size:12.5px;font-weight:600;}
+.sub-tabs{background:#f1f5fb;border-radius:12px;padding:4px;gap:2px;width:auto;display:inline-flex;flex-wrap:wrap;}
+.sub-tabs button{border-radius:9px;padding:6px 16px;font-size:13px;font-weight:600;color:#5b6f88;}
+.sub-tabs button.active{background:#fff;color:#12406f;box-shadow:0 2px 8px rgba(15,42,80,.08);}
+table{font-size:13px;}
+th{background:#f7fafe;color:#5b6f88;font-size:12px;border-bottom:1px solid #e8eff9;}
+td{border-bottom:1px solid #f2f6fb;}
+/* --- 表格动效（全站） --- */
+tbody tr{animation:bnRowIn .4s cubic-bezier(.22,.61,.36,1) both;transition:background .15s,box-shadow .15s;}
+tbody tr:hover{background:#f7fbff;box-shadow:inset 3px 0 0 #2f7cf6;}
+@keyframes bnRowIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+tr.gs-flash{animation:bnFlash 2.2s ease-out both;}
+@keyframes bnFlash{0%{background:#fff3cf;}60%{background:#fff8e6;}100%{background:transparent;}}
+@media(prefers-reduced-motion:reduce){tbody tr{animation:none!important;}tr.gs-flash{animation:none!important;}}
+@media(max-width:1180px){.gsearch{flex-basis:220px;width:220px;}.crumb .p{display:none;}}
+@media(max-width:900px){.app.side-open .side{width:88px;flex-basis:88px;}
+  .app.side-open .brand-tx,.app.side-open .nav-group,.app.side-open .side-foot button span,.app.side-open .side-foot .lamp-text{display:none;}
+  .gsearch{width:170px;}.gsearch .gs-kbd{display:none;}.crumb h2{font-size:15px;}}
+@media print{.side,.topbar{display:none!important;}.main{background:#fff;}.content{padding:0;}}
+
+/* ===================== V4 看板升级：树脂主指标 / 月度进度 ===================== */
+.bn-hero{display:grid;grid-template-columns:1.3fr 1fr 1fr 1fr;gap:14px;margin-bottom:18px;}
+.bn-kpi{position:relative;display:flex;flex-direction:column;background:#fff;border:1px solid #e8eef6;border-radius:16px;padding:16px 18px 14px;
+  box-shadow:0 6px 18px rgba(15,42,80,.05);overflow:hidden;transition:transform .22s,box-shadow .22s;}
+.bn-kpi:hover{transform:translateY(-2px);box-shadow:0 14px 30px rgba(15,42,80,.10);}
+.bn-kpi::after{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--acc,#3b82f6);}
+.bn-kpi-head{display:flex;align-items:center;gap:8px;font-size:13px;color:#5b6f88;font-weight:600;}
+.bn-ic{width:26px;height:26px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;
+  font-size:12px;color:#fff;background:var(--acc,#3b82f6);box-shadow:0 4px 10px rgba(15,42,80,.18);}
+.bn-num{font-size:30px;line-height:1.1;font-weight:800;color:#0d1f36;margin:10px 0 0;font-variant-numeric:tabular-nums;letter-spacing:-.6px;}
+.bn-num .u{font-size:13px;font-weight:600;color:#94a3b8;margin-left:5px;letter-spacing:0;}
+.bn-hero-c .bn-num{font-size:42px;}
+.bn-track{height:9px;border-radius:30px;background:#eef2f7;overflow:hidden;margin:10px 0 7px;}
+.bn-track i{display:block;height:100%;border-radius:30px;background:linear-gradient(90deg,var(--acc,#3b82f6),var(--acc2,#7db4ff));
+  width:var(--w,0);animation:bnBar 1s cubic-bezier(.22,.9,.28,1) both;}
+@keyframes bnBar{from{width:0;}to{width:var(--w,0);}}
+.bn-foot{display:flex;align-items:center;justify-content:space-between;font-size:11.5px;color:#64748b;gap:6px;flex-wrap:nowrap;}
+.bn-foot>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.bn-foot b{color:#0d1f36;font-variant-numeric:tabular-nums;}
+.bn-chip{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11.5px;font-weight:700;white-space:nowrap;}
+.bn-chip.ok{background:#ecfdf5;color:#15803d;}
+.bn-chip.warn{background:#fffbeb;color:#b45309;}
+.bn-chip.bad{background:#fef2f2;color:#dc2626;}
+.bn-split{display:flex;gap:8px;margin-top:auto;padding-top:11px;}
+.bn-split .s{flex:1;min-width:0;background:#f8fafc;border:1px solid #eef2f6;border-radius:10px;padding:7px 9px;font-size:11.5px;color:#64748b;white-space:nowrap;overflow:hidden;}
+.bn-split .s b{display:block;font-size:16px;color:#0d1f36;margin-top:1px;font-variant-numeric:tabular-nums;letter-spacing:-.2px;}
+.bn-split .s b i{font-style:normal;font-size:10.5px;font-weight:600;color:#94a3b8;margin-left:3px;letter-spacing:0;}
+.bn-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px;vertical-align:1px;}
+
+/* 月度进度 */
+.bn-mhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:-2px 0 14px;font-size:12.5px;color:#5b6f88;}
+.bn-mhead .sep{width:1px;height:13px;background:#e2e8f0;}
+.bn-mhead b{color:#0d1f36;font-variant-numeric:tabular-nums;}
+.bn-months{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;align-items:end;}
+.bn-mcol{border-radius:10px;padding:8px 2px 6px;text-align:center;cursor:pointer;transition:background .18s;border:1px solid transparent;}
+.bn-mcol:hover{background:#f5f9ff;border-color:#dbeafe;}
+.bn-mcol.now{background:#f5f9ff;border-color:#bfdbfe;}
+.bn-mbars{height:104px;display:flex;align-items:flex-end;justify-content:center;gap:5px;}
+.bn-mbar{width:14px;border-radius:5px 5px 0 0;height:var(--h,0);animation:bnGrow .85s cubic-bezier(.22,.9,.28,1) both;box-shadow:inset 0 -1px 0 rgba(255,255,255,.35);}
+@keyframes bnGrow{from{height:0;}to{height:var(--h,0);}}
+.bn-mlab{font-size:11.5px;font-weight:700;color:#475569;margin-top:7px;}
+.bn-mnum{font-size:10.5px;color:#94a3b8;line-height:1.25;margin-top:2px;font-variant-numeric:tabular-nums;}
+.bn-mrate{display:block;margin:3px auto 0;width:fit-content;padding:0 6px;border-radius:20px;font-size:10.5px;font-weight:700;}
+.bn-legend{display:flex;gap:14px;font-size:12px;color:#64748b;margin-top:12px;}
+.bn-legend span{display:inline-flex;align-items:center;gap:5px;}
+.bn-legend i{width:9px;height:9px;border-radius:3px;display:inline-block;}
+
+/* 驾驶舱：左月度柱 + 右仪表 */
+.bn-board{display:grid;grid-template-columns:minmax(0,1fr) 318px;gap:18px;align-items:start;}
+.bn-board-r{background:linear-gradient(180deg,#f8fbff,#f3f7fd);border:1px solid #e6eef8;border-radius:14px;padding:12px 16px 16px 16px;}
+.bn-gauge-wrap{position:relative;height:118px;display:flex;align-items:flex-end;justify-content:center;}
+.bn-gauge-wrap svg{height:118px;width:auto;display:block;}
+.bn-gauge-tx{position:absolute;left:0;right:0;bottom:4px;text-align:center;}
+.bn-gauge-tx b{display:block;font-size:25px;font-weight:800;color:#0d1f36;line-height:1;font-variant-numeric:tabular-nums;}
+.bn-gauge-tx span{font-size:11.5px;color:#64748b;}
+.bn-gauge-note{font-size:11.5px;color:#94a3b8;text-align:center;margin-top:8px;}
+.bn-paces{margin-top:10px;display:flex;flex-direction:column;gap:10px;}
+.bn-pace-row{font-size:11.5px;}
+.bn-pace-top{display:flex;justify-content:space-between;align-items:center;color:#475569;margin-bottom:4px;gap:6px;}
+.bn-pace-top span:last-child{white-space:nowrap;color:#64748b;}
+.bn-pace-top b{color:#0d1f36;font-variant-numeric:tabular-nums;}
+.bn-pace-bar{position:relative;height:8px;border-radius:20px;background:#e6edf6;}
+.bn-pace-bar i{display:block;height:100%;border-radius:20px;background:var(--c,#3b82f6);width:var(--w,0);animation:bnBar 1s cubic-bezier(.22,.9,.28,1) both;}
+.bn-pace-bar em{position:absolute;top:-3px;width:2px;height:14px;background:#0d1f36;opacity:.5;border-radius:2px;transform:translateX(-1px);}
+/* 月度悬浮明细 */
+.bn-tip{position:fixed;z-index:9999;pointer-events:none;background:rgba(13,31,54,.94);color:#fff;border-radius:10px;
+  padding:8px 11px;font-size:12px;line-height:1.65;box-shadow:0 10px 26px rgba(8,24,48,.28);opacity:0;transition:opacity .12s;white-space:nowrap;}
+.bn-tip.on{opacity:1;}
+.bn-tip b{color:#fbbf24;}
+.bn-tip .t2{color:#93c5fd;}
+@media(max-width:1180px){.bn-hero{grid-template-columns:1fr 1fr;}.bn-months{grid-template-columns:repeat(6,1fr);row-gap:14px;}.bn-board{grid-template-columns:1fr;}}
+@media(max-width:640px){.bn-hero{grid-template-columns:1fr;}.bn-months{grid-template-columns:repeat(4,1fr);}}
+@media(prefers-reduced-motion:reduce){.bn-track i,.bn-mbar{animation:none!important;}.bn-kpi:hover{transform:none;}}
+</style>
 </head>
 <body>
 
@@ -367,30 +553,62 @@ code.rpt-path{background:#f1f5f9;border-radius:6px;padding:1px 6px;font-size:12p
 </div>
 
 <div class="app" id="appContainer" style="display:none;">
-<div class="header">
-<h1 id="appTitle"><i class="fas fa-flask" style="margin-right:10px;color:#1a4a8a;"></i>邦尼树脂 · 销售管理</h1>
-<div class="actions">
-<select id="yearSelect" onchange="switchWorkspaceYear(this.value)" title="切换年度" style="padding:8px 10px;border:1px solid #cbd5e1;border-radius:8px;font-weight:600;color:#0c4a6e;background:#f0f9ff;cursor:pointer;"></select>
-<button onclick="createNextYear()" class="btn year" style="background:#0ea5e9;color:#fff;border-color:#0ea5e9;"><i class="fas fa-calendar-plus"></i> 新建下一年度</button>
-<button onclick="exportFullBackup()" class="btn backup" style="background:#10b981;color:#fff;border-color:#10b981;"><i class="fas fa-download"></i> 导出完整备份</button>
-<button onclick="triggerImportBackup()" class="btn restore" style="background:#f97316;color:#fff;border-color:#f97316;"><i class="fas fa-upload"></i> 从备份恢复</button>
-<button onclick="exportData()"><i class="fas fa-file-csv"></i> 导出CSV</button>
-<span id="syncLamp" class="sync-lamp st-offline" title="同步状态检测中"><span class="lamp-dot"></span><span id="syncLampText" class="lamp-text">离线</span></span>
-<button id="cfgGearBtn" onclick="openConfigModal()" title="Supabase 连接配置（点击修改）" style="padding:8px 12px;"><i class="fas fa-cog"></i><span id="cfgDot" style="margin-left:5px;font-size:10px;color:#94a3b8;">●</span></button>
-<button onclick="logout()"><i class="fas fa-sign-out-alt"></i> 退出</button>
-</div>
-</div>
 
-<div class="tabs">
-<button data-tab="tab1"><i class="fas fa-database"></i> 基础数据</button>
-<button data-tab="tab2"><i class="fas fa-pen"></i> 业务录入</button>
-<button data-tab="tab3"><i class="fas fa-chart-bar"></i> 数据清洗</button>
-<button data-tab="tab5"><i class="fas fa-calendar-check"></i> 出勤费用</button>
-<button class="active" data-tab="tab4"><i class="fas fa-chart-pie"></i> 可视化看板</button>
-<button data-tab="tab6"><i class="fas fa-gift"></i> 绩效分配</button>
-<button data-tab="tab7"><i class="fas fa-exclamation-triangle"></i> 欠款预警</button>
-<button data-tab="tab8"><i class="fas fa-file-lines"></i> 报告中心</button>
+<aside class="side" id="sideBar">
+<span id="appTitle" style="display:none;"></span>
+<div class="side-brand">
+<div class="brand-logo">邦</div>
+<div class="brand-tx"><b>邦尼树脂</b><span>SALES WORKBENCH</span></div>
 </div>
+<button class="side-toggle" id="sideToggle" type="button" title="展开 / 收起导航"><i class="fas fa-angles-left"></i></button>
+
+<nav class="tabs side-nav" id="sideNav" aria-label="主导航">
+<div class="nav-group">数据底盘</div>
+<button data-tab="tab1" title="基础数据"><i class="fas fa-database"></i><span>基础数据</span></button>
+<button class="active" data-tab="tab4" title="可视化看板"><i class="fas fa-chart-pie"></i><span>看板</span></button>
+<div class="nav-sep"></div>
+<div class="nav-group">业务流水</div>
+<button data-tab="tab2" title="业务录入"><i class="fas fa-pen"></i><span>业务录入</span></button>
+<button data-tab="tab3" title="数据清洗"><i class="fas fa-chart-bar"></i><span>数据清洗</span></button>
+<div class="nav-sep"></div>
+<div class="nav-group">经营管理</div>
+<button data-tab="tab6" title="绩效分配"><i class="fas fa-gift"></i><span>绩效分配</span></button>
+<button data-tab="tab7" title="欠款预警"><i class="fas fa-exclamation-triangle"></i><span>欠款预警</span></button>
+<button data-tab="tab5" title="出勤费用"><i class="fas fa-calendar-check"></i><span>出勤费用</span></button>
+<button data-tab="tab8" title="报告中心"><i class="fas fa-file-lines"></i><span>报告中心</span></button>
+</nav>
+
+<div class="side-foot">
+<span id="syncLamp" class="sync-lamp st-offline" title="同步状态检测中"><span class="lamp-dot"></span><span id="syncLampText" class="lamp-text">离线</span></span>
+<div class="row">
+<button id="cfgGearBtn" onclick="openConfigModal()" title="Supabase 连接配置"><i class="fas fa-cog"></i><span>连接</span><span id="cfgDot" style="display:none;">●</span></button>
+<button onclick="exportData()" title="导出 CSV"><i class="fas fa-file-csv"></i><span>导出</span></button>
+<button onclick="logout()" title="退出登录"><i class="fas fa-sign-out-alt"></i><span>退出</span></button>
+</div>
+</div>
+</aside>
+
+<div class="main">
+<header class="topbar">
+<div class="crumb">
+<div class="p">邦尼树脂 · 销售管理工作台</div>
+<h2 id="pageTitle">可视化看板</h2>
+</div>
+<div class="gsearch" id="gsearchBox">
+<i class="fas fa-magnifying-glass"></i>
+<input type="text" id="globalSearch" placeholder="搜客户 / 订单 / 回款 / 销售员" autocomplete="off" spellcheck="false">
+<span class="gs-kbd">Ctrl K</span>
+<div class="gs-panel" id="gsPanel"></div>
+</div>
+<div class="topbar-actions">
+<select id="yearSelect" onchange="switchWorkspaceYear(this.value)" title="切换年度" class="year-pill"></select>
+<button onclick="createNextYear()" class="btn year"><i class="fas fa-calendar-plus"></i> 新建年度</button>
+<button onclick="exportFullBackup()" class="btn backup"><i class="fas fa-download"></i> 导出备份</button>
+<button onclick="triggerImportBackup()" class="btn restore"><i class="fas fa-upload"></i> 恢复备份</button>
+</div>
+</header>
+
+<div class="content" id="appContent">
 
 <!-- 板块1：基础数据 -->
 <div class="panel" id="tab1">
@@ -423,6 +641,7 @@ code.rpt-path{background:#f1f5f9;border-radius:6px;padding:1px 6px;font-size:12p
 </div>
 <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
 <input type="text" id="newCustomer" placeholder="客户名称" style="flex:2;">
+<input type="text" id="newCustomerShort" placeholder="客户简称(可选)" style="flex:1;">
 <select id="newCustomerSalesman" style="flex:1;"></select>
 <select id="newCustomerType" style="flex:1;" title="客户类型：手动选择优先（存量/新客户，默认存量）；自动判定=上年无交易且本年首单判为新客户（2028年起可用）">
 <option value="existing" selected>存量客户</option>
@@ -433,7 +652,7 @@ code.rpt-path{background:#f1f5f9;border-radius:6px;padding:1px 6px;font-size:12p
 <button class="btn" onclick="addCustomer()">添加</button>
 </div>
 <table>
-<thead><tr><th>客户</th><th>归属销售员</th><th>小组</th><th style="text-align:center;">客户类型</th><th style="text-align:right;">期初欠款(元)</th><th style="text-align:center;">操作</th></tr></thead>
+<thead><tr><th>客户</th><th>客户简称</th><th>归属销售员</th><th>小组</th><th style="text-align:center;">客户类型</th><th style="text-align:right;">期初欠款(元)</th><th style="text-align:center;">操作</th></tr></thead>
 <tbody id="customerBody"></tbody>
 </table>
 <div class="rank-tip" style="margin-top:8px;">💡 <strong>新客户统计判定规则</strong>：客户类型 = 手动选择优先（存量客户 / 新客户，<strong>默认存量</strong>）；选择"自动判定"时，按 <strong>上年无交易 + 本年首单</strong> 自动判定。2026 年为首年启用（无 2025 历史数据时自动判定暂退化为存量），请将既有客户手动标记为 <strong>存量客户</strong>、新开发客户标记为 <strong>新客户</strong>；2027 年起可全部用"自动判定"。</div>
@@ -456,8 +675,10 @@ code.rpt-path{background:#f1f5f9;border-radius:6px;padding:1px 6px;font-size:12p
 <div><label>年度销售额目标(万元)</label><input type="number" id="annualSalesTarget" onchange="saveSettings()"></div>
 <div><label>年度回款目标(万元)</label><input type="number" id="annualReceipt" onchange="saveSettings()"></div>
 </div>
+<div id="monthlyPlanBlock">
 <h4 style="margin:12px 0 8px;">月度计划</h4>
 <table><thead><tr><th>月份</th><th>销售计划(吨)</th><th>回款计划(万元)</th></tr></thead><tbody id="monthlyPlanBody"></tbody></table>
+</div>
 </div>
 
 <div class="card">
@@ -505,7 +726,7 @@ code.rpt-path{background:#f1f5f9;border-radius:6px;padding:1px 6px;font-size:12p
 <h4>① 订单头信息 <span id="editBadge"></span></h4>
 <div class="grid3" style="margin-bottom:16px;">
 <div><label>日期</label><input type="date" id="orderDate"></div>
-<div><label>客户</label><input type="text" id="orderCustomer" list="customerList" placeholder="输入客户名称" autocomplete="off" oninput="onOrderCustomerInput()" onchange="onOrderCustomerInput()"></div>
+<div style="position:relative;"><label>客户</label><input type="text" id="orderCustomer" list="customerList" placeholder="输入客户名称/关键字联想" autocomplete="off" oninput="onOrderCustomerInput(); onCustSuggestInput('orderCustomer','orderCustomerSuggest')" onfocus="onCustSuggestInput('orderCustomer','orderCustomerSuggest')" onkeydown="onCustSuggestKey(event,'orderCustomer','orderCustomerSuggest')" onblur="setTimeout(function(){hideCustSuggest('orderCustomerSuggest')},180)" onchange="onOrderCustomerInput()"><div class="cust-suggest" id="orderCustomerSuggest"></div></div>
 <div><label>销售员</label><input type="text" id="orderSalesman" readonly></div>
 </div>
 <h4>② 产品明细</h4>
@@ -542,7 +763,7 @@ code.rpt-path{background:#f1f5f9;border-radius:6px;padding:1px 6px;font-size:12p
 <div class="card">
 <div class="grid3">
 <div><label>日期</label><input type="date" id="payDate"></div>
-<div><label>客户</label><input type="text" id="payCustomer" list="customerList" placeholder="输入客户名称" autocomplete="off" oninput="fillPaySalesman()" onchange="fillPaySalesman()"></div>
+<div style="position:relative;"><label>客户</label><input type="text" id="payCustomer" list="customerList" placeholder="输入客户名称/关键字联想" autocomplete="off" oninput="fillPaySalesman(); onCustSuggestInput('payCustomer','payCustomerSuggest')" onfocus="onCustSuggestInput('payCustomer','payCustomerSuggest')" onkeydown="onCustSuggestKey(event,'payCustomer','payCustomerSuggest')" onblur="setTimeout(function(){hideCustSuggest('payCustomerSuggest')},180)" onchange="fillPaySalesman()"><div class="cust-suggest" id="payCustomerSuggest"></div></div>
 <div><label>销售员</label><input type="text" id="paySalesman" readonly></div>
 <div><label>回款金额(万元)</label><input type="number" id="payAmount" step="0.01"></div>
 <div><label>方式</label><input type="text" id="payMethod"></div>
@@ -577,7 +798,7 @@ code.rpt-path{background:#f1f5f9;border-radius:6px;padding:1px 6px;font-size:12p
 <div class="card">
 <div class="grid3">
 <div><label>日期</label><input type="date" id="retDate"></div>
-<div><label>客户</label><input type="text" id="retCustomer" list="customerList" placeholder="输入客户名称" autocomplete="off" oninput="fillRetSalesman()" onchange="fillRetSalesman()"></div>
+<div style="position:relative;"><label>客户</label><input type="text" id="retCustomer" list="customerList" placeholder="输入客户名称/关键字联想" autocomplete="off" oninput="fillRetSalesman(); onCustSuggestInput('retCustomer','retCustomerSuggest')" onfocus="onCustSuggestInput('retCustomer','retCustomerSuggest')" onkeydown="onCustSuggestKey(event,'retCustomer','retCustomerSuggest')" onblur="setTimeout(function(){hideCustSuggest('retCustomerSuggest')},180)" onchange="fillRetSalesman()"><div class="cust-suggest" id="retCustomerSuggest"></div></div>
 <div><label>销售员</label><input type="text" id="retSalesman" readonly></div>
 <div><label>产品名称</label><select id="retProduct" onchange="onRetProductChange()"></select></div>
 <div><label>型号</label><select id="retModel"></select></div>
@@ -1073,10 +1294,31 @@ code.rpt-path{background:#f1f5f9;border-radius:6px;padding:1px 6px;font-size:12p
 
 <!-- 板块4：可视化看板 -->
 <div class="panel active" id="tab4">
-<div class="kpi-grid" id="kpiGrid"></div>
+<div class="kpi-grid" id="kpiGrid" style="display:none;"></div>
+<div class="bn-hero" id="bnHero"></div>
 
-<!-- 年度销售进度跟进 -->
+<!-- 月度进度 + 年度节奏 -->
 <div class="cockpit-section">
+<h3><i class="fas fa-gauge-high" style="color:#2563eb;"></i> 驾驶舱 · 月度进度与年度节奏 <span style="font-size:12px;font-weight:500;color:#94a3b8;margin-left:6px;">悬停看明细，点月份下钻订单</span></h3>
+<div class="bn-mhead" id="bnMonthHead"></div>
+<div class="bn-board">
+<div class="bn-board-l">
+<div class="bn-months" id="bnMonthPanel"></div>
+<div class="bn-legend">
+<span><i style="background:#f59e0b;"></i>树脂销量（吨）</span>
+<span><i style="background:#2563eb;"></i>回款额（万元）</span>
+<span><i style="background:#e2e8f0;"></i>未来月份</span>
+</div>
+</div>
+<div class="bn-board-r">
+<div id="bnGauge"></div>
+<div id="bnPaces"></div>
+</div>
+</div>
+</div>
+
+<!-- 年度销售进度跟进（口径已并入上方 KPI 与月度进度） -->
+<div class="cockpit-section" id="goalSec" style="display:none;">
 <h3><i class="fas fa-bullseye" style="color:#0b2b5c;"></i> 年度销售进度跟进（<span data-yr></span>年）</h3>
 <div class="goal-progress-grid" id="goalProgressGrid"></div>
 <div class="pace-line" id="paceLine"></div>
@@ -1094,11 +1336,6 @@ code.rpt-path{background:#f1f5f9;border-radius:6px;padding:1px 6px;font-size:12p
 <div class="grid2">
 <div class="card" style="margin-bottom:0;"><h3>小组业绩对比</h3><div class="chart-box"><canvas id="groupChart"></canvas></div></div>
 <div class="card" style="margin-bottom:0;"><h3>个人业绩排名（销售额）</h3><div class="mini-rank" id="miniRank"></div></div>
-</div>
-<div class="card" style="margin-top:16px;margin-bottom:0;">
-<h3>月度销售趋势与计划完成情况</h3>
-<div class="chart-box" style="height:280px;"><canvas id="monthChart"></canvas></div>
-<div style="font-size:12px;color:#64748b;margin-top:6px;text-align:right;">左轴：金额(万元)　|　右轴：树脂(吨)　|　虚线为计划值</div>
 </div>
 </div>
 
@@ -1139,6 +1376,8 @@ code.rpt-path{background:#f1f5f9;border-radius:6px;padding:1px 6px;font-size:12p
 </div>
 
 </div>
+</div><!-- /.content -->
+</div><!-- /.main -->
 
 <datalist id="customerList"></datalist>
 
@@ -1184,6 +1423,77 @@ code.rpt-path{background:#f1f5f9;border-radius:6px;padding:1px 6px;font-size:12p
   "行业展会（潍坊展会）": {"简称关键词": ["潍坊展会"], "等级": "行业活动", "工艺": "不适用", "账期与回款": "不适用", "当前状态": "", "备注": ""},
   "潍坊区域客户": {"简称关键词": ["鲁台"], "等级": "线索群", "工艺": "不适用", "账期与回款": "不适用", "当前状态": "", "备注": ""},
   "潍柴配套体系": {"简称关键词": ["潍柴"], "等级": "线索群", "工艺": "不适用", "账期与回款": "不适用", "当前状态": "", "备注": ""}
+}
+</script>
+
+<!-- 客户简称种子映射（2026客户全称→计划表简称，35条确定项；加载时仅对空简称补种，不覆盖人工填写） -->
+<script type="application/json" id="custShortSeed">
+{
+  "东台市中兴金属铸造厂": "中兴金属",
+  "丹东金田机械有限公司": "丹东金田机械有限公司",
+  "丹东鸭绿江磨片有限公司": "鸭绿江磨片",
+  "交城众昇铸造有限公司": "众昇铸造",
+  "佳木斯元久机械设备制造有限公司": "坤元设备",
+  "保定维德汽车铸件有限公司": "保定维德",
+  "冀中能源邯郸矿业集团通方煤矿机械有限公司": "通方煤机",
+  "内蒙古金双马机械有限公司": "金双马",
+  "包头中兵物流有限公司": "包一机",
+  "南阳市永奎机械有限公司": "南阳永奎",
+  "卡勒米特（徐州）新材料科技有限公司": "卡勒米特新",
+  "天津市品源阀门有限公司": "天津品源",
+  "安徽卡勒米特鑫力新材料科技有限公司": "卡勒米特新材料",
+  "安徽晨光高耐磨科技股份有限公司": "晨光高耐磨",
+  "安徽鑫清成汽车科技有限公司": "鑫清成",
+  "宽城双兴矿山设备制造有限公司": "宽城双兴",
+  "山东永乐机械制造有限公司": "永乐",
+  "山西明鑫机械制造有限公司": "山西明鑫",
+  "山西盛通丰工贸有限公司": "山西盛通丰",
+  "常州市武进兴业机械设备有限公司": "常州市武进兴业机械设备有限公司",
+  "常州朗锐铸造有限公司": "朗锐铸造",
+  "常熟市恒力金属铸造厂": "中兴金属",
+  "常熟市梅李锅炉配件厂": "梅李锅炉厂",
+  "常熟市虹桥铸钢有限公司": "虹桥铸钢",
+  "张家港环球不锈钢铸造有限公司": "环球不锈钢",
+  "徐州铜柱机械铸造有限公司": "铜柱机械",
+  "扬州市轩煌铸造有限公司": "轩煌铸造",
+  "无锡权善机械制造有限公司": "权善机械",
+  "曲阜海沃机械有限公司": "海沃机械",
+  "杭州塘栖合金球铁有限公司": "塘栖合金球铁",
+  "枣庄瑞兴机械制造有限公司": "枣庄瑞兴",
+  "江苏华兴特钢铸造有限公司": "华兴特钢",
+  "江苏华冶科技股份有限公司": "华冶",
+  "江苏天雨铸造股份有限公司": "江苏天雨",
+  "江苏新宏大集团有限公司": "新宏大",
+  "江苏新红大集团有限公司": "新宏大",
+  "江苏润曼机械设备有限公司": "润曼",
+  "江苏群达机械科技有限公司": "江苏群达机械科技有限公司",
+  "江苏虹桥冶电设备有限公司": "泰兴虹桥",
+  "江苏金牛铸钢件有限公司": "金牛铸钢",
+  "江苏鑫国机械铸造有限公司": "鑫国铸造",
+  "江阴市杰灵金属制品有限公司": "杰灵",
+  "河北中泰泵业有限公司": "河北中泰",
+  "河北冀宇机械制造有限公司": "冀宇（原科峰）",
+  "河北海鲲机械设备有限公司": "海鲲",
+  "河南德隆智能装备有限公司": "河南德隆智能装备有限公司",
+  "泊头市金联祥精密铸造有限公司": "泊头市金联祥精密铸造有限公司",
+  "泰州海天机械配件有限公司": "泰州海天机械配件有限公司",
+  "浙江双丰阀门制造有限公司": "浙江双丰",
+  "浙江缙云四通阀门汽缸厂": "缙云四通阀门",
+  "浙江非王泵阀有限公司": "丽水非王",
+  "海安海太铸造有限公司": "海太铸造",
+  "淮北探宇冶金设备有限公司": "淮北探宇冶金设备有限公司",
+  "湖北军毅机械有限公司": "湖北军毅",
+  "滕州市方威机械有限公司": "滕州市方威机械有限公司",
+  "牡丹江中车金缘铸业有限公司": "中车金缘铸业",
+  "皇广铸造发展股份有限公司": "皇广",
+  "福建三旗重工有限公司": "三旗",
+  "舞钢誉华工业发展有限责任公司": "誉华",
+  "芜湖市华邦流体科技有限公司": "华邦流体",
+  "邯郸市蕴鑫贸易有限公司": "邯郸蕴鑫",
+  "重庆椤蔓新材料科技有限公司": "椤蔓新材",
+  "重庆渝铸阀门有限公司": "渝铸",
+  "镇江兴盛铸钢有限公司": "兴盛铸钢",
+  "马鞍山海华耐磨材料科技有限公司": "海华耐磨"
 }
 </script>
 
@@ -1377,6 +1687,7 @@ function migrateFromArchive(){
     customers: safeArr(old.customers).map(c => ({
       id: c.id || (Date.now() + Math.random()),
       name: c.name,
+      shortName: c.shortName || '',
       salesman: c.salesman || '',
       initialDebt: Math.round(debtByName[c.name] || 0),
       custType: c.custType || 'auto'
@@ -1391,6 +1702,29 @@ function migrateFromArchive(){
   localStorage.setItem(STORAGE_KEY, JSON.stringify(newData));
 }
 
+/* ===== 客户简称种子补种（2026-12-15）：仅对空 shortName 按客户全称精确匹配补种，不覆盖人工填写 ===== */
+let _custShortSeedCache = null;
+function getCustShortSeed(){
+  if(_custShortSeedCache) return _custShortSeedCache;
+  try{
+    const el = document.getElementById('custShortSeed');
+    _custShortSeedCache = el ? (JSON.parse(el.textContent) || {}) : {};
+  }catch(e){ _custShortSeedCache = {}; }
+  return _custShortSeedCache;
+}
+/* strName: true=按客户全称, false=按简称反查全称(用于保留) */
+function backfillCustomerShortNames(){
+  const seed = getCustShortSeed();
+  if(!seed || !Object.keys(seed).length) return 0;
+  let n = 0;
+  safeArr(data.customers).forEach(c=>{
+    if(!c || !c.name) return;
+    if(c.shortName && String(c.shortName).trim()) return;  /* 已有值绝不覆盖 */
+    if(seed[c.name]){ c.shortName = seed[c.name]; n++; }
+  });
+  return n;
+}
+
 function loadData(){
   const s = storageAdapter.readAll();
   if(s){ try{ const parsed = JSON.parse(s); if(parsed && typeof parsed === 'object' && !Array.isArray(parsed)) data = parsed; }catch(e){} }
@@ -1398,6 +1732,7 @@ function loadData(){
   if(!Array.isArray(data.groups) || !data.groups.length) data.groups = ['小组一','小组二'];
   ensureConfigs();
   if(!Array.isArray(data.customers)) data.customers = [];
+  try{ backfillCustomerShortNames(); }catch(e){ console.error('简称补种失败', e); }
   if(!Array.isArray(data.products) || !data.products.length) data.products = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
   if(!Array.isArray(data.orders)) data.orders = [];
   if(!Array.isArray(data.payments)) data.payments = [];
@@ -1573,6 +1908,22 @@ function updateYearLabels(){
   const cur = document.getElementById('curYearLabel');
   if(cur) cur.textContent = yr;
   document.querySelectorAll('[data-yr]').forEach(el => { el.textContent = yr; });
+  const planBlock = document.getElementById('monthlyPlanBlock');
+  if(planBlock){
+    const isNew = yr >= 2027;
+    planBlock.style.display = isNew ? 'none' : '';
+    const card = planBlock.parentElement;
+    let tip = document.getElementById('planMigratedTip');
+    if(isNew && card){
+      if(!tip){
+        tip = document.createElement('div');
+        tip.id = 'planMigratedTip';
+        tip.style.cssText = 'margin-top:8px;padding:8px 10px;background:#fff7ed;border:1px solid #fed7aa;border-radius:6px;color:#9a3412;font-size:12px;';
+        card.appendChild(tip);
+      }
+      tip.innerHTML = '<b>2027 起计划改由独立计划表管理</b>：请到 <code>03_数据台账\\计划表\\' + yr + '\\</code> 填报；月度计划完成情况用口令「计划复盘 ' + (yr) + '年X月」生成。工作台不再录入计划。';
+    }else if(tip){ tip.remove(); }
+  }
   const sel = document.getElementById('attYear');
   if(sel){
     const years = [yr - 1, yr, yr + 1];
@@ -1625,12 +1976,13 @@ function createNextYear(){
     customers: safeArr(prev.customers).map(c => ({
       id: c.id || (Date.now() + Math.random()),
       name: c.name,
+      shortName: c.shortName || '',
       salesman: c.salesman || '',
       initialDebt: Math.round(debtByName[c.name] || 0),
       custType: c.custType || 'auto'
     })),
     products: (prev.products && prev.products.length) ? JSON.parse(JSON.stringify(prev.products)) : JSON.parse(JSON.stringify(DEFAULT_PRODUCTS)),
-    settings: JSON.parse(JSON.stringify(prevSettings)),
+    settings: (function(s){ const n = JSON.parse(JSON.stringify(s)); n.monthlyPlans = {}; return n; })(prevSettings),
     orders: [], payments: [], returns: [],
     controlLedger: safeArr(prev.controlLedger).map(r => ({
       customer: r.customer,
@@ -1657,7 +2009,7 @@ function createNextYear(){
   try{ updateYearLabels(); }catch(e){ console.error(e); }
   renderAll();
   const sel = document.getElementById('yearSelect'); if(sel) sel.value = nextYear;
-  alert('✅ 已创建并切换到 ' + nextYear + ' 年工作台。\n\n已结转：小组/销售员/客户/产品/参数设置；客户欠款按上年期末结转为期初欠款。\n已清空：订单/回款/退货、出勤、费用。');
+  alert('✅ 已创建并切换到 ' + nextYear + ' 年工作台。\n\n已结转：小组/销售员/客户/产品/参数设置；客户欠款按上年期末结转为期初欠款；客户管控台账（账期/状态）保留。\n已清空：订单/回款/退货、出勤、费用、月度计划（2027起计划改由独立计划表管理）。\n\n下一步：到 03_数据台账\\计划表\\' + nextYear + '\\ 填报年度计划。');
 }
 
 /* ==================== 清理业务数据 ==================== */
@@ -1775,8 +2127,10 @@ function renderCustomers(){
     const dv = (c.initialDebt===undefined || c.initialDebt===null) ? 0 : c.initialDebt;
     const so = safeArr(data.salesmen).map(s=>`<option value="${s.name}" ${c.salesman===s.name?'selected':''}>${s.name}</option>`).join('');
     const ct = c.custType || 'auto';
+    const shortV = c.shortName || '';
     return `<tr>
       <td><strong>${c.name}</strong></td>
+      <td><input type="text" value="${String(shortV).replace(/"/g,'&quot;')}" placeholder="简称/关键词" title="填简称或关键词（逗号分隔），供月报归组与计划复盘匹配" onchange="updateCustomerShort(${i},this)" style="width:120px;padding:5px 8px;font-size:13px;"></td>
       <td><select onchange="updateCustomerSalesman(${i},this)" style="width:130px;padding:5px 8px;font-size:13px;font-weight:600;color:#0b2b5c;"><option value="">-- 未分配 --</option>${so}</select></td>
       <td><span class="badge-group ${getGroupBadgeClass(g)}">${g}</span></td>
       <td style="text-align:center;"><select onchange="updateCustomerType(${i},this)" style="padding:5px 8px;font-size:13px;font-weight:600;border-radius:20px;cursor:pointer;${ct==='new'?'color:#16a34a;border-color:#16a34a;':ct==='existing'?'color:#64748b;border-color:#94a3b8;':'color:#0b2b5c;'}">
@@ -1790,6 +2144,12 @@ function renderCustomers(){
   }).join('');
   updateCustomerSelects();
   renderCustomerFilterOptions();
+}
+function updateCustomerShort(i, el){
+  const v = el.value.trim(), o = data.customers[i].shortName || '';
+  if(v === o) return;
+  data.customers[i].shortName = v; saveData();
+  el.classList.add('saved'); setTimeout(()=>el.classList.remove('saved'),500);
 }
 function updateCustomerSalesman(i, el){
   const n = el.value, o = data.customers[i].salesman;
@@ -1815,14 +2175,17 @@ function updateCustomerType(i, el){
 }
 function addCustomer(){
   const n = document.getElementById('newCustomer').value.trim();
+  const sn = (document.getElementById('newCustomerShort')||{}).value ? document.getElementById('newCustomerShort').value.trim() : '';
   const s = document.getElementById('newCustomerSalesman').value;
   const d = parseFloat(document.getElementById('newCustomerDebt').value)||0;
   const t = document.getElementById('newCustomerType') ? document.getElementById('newCustomerType').value : 'auto';
   if(!n) return alert('请输入客户名称');
   if(data.customers.some(c=>c.name===n)) return alert('该客户已存在');
-  data.customers.push({id:Date.now(),name:n,salesman:s,initialDebt:d,custType:t});
+  data.customers.push({id:Date.now(),name:n,shortName:sn,salesman:s,initialDebt:d,custType:t});
   saveData(); renderAll();
-  document.getElementById('newCustomer').value=''; document.getElementById('newCustomerDebt').value='';
+  document.getElementById('newCustomer').value='';
+  const shEl=document.getElementById('newCustomerShort'); if(shEl) shEl.value='';
+  document.getElementById('newCustomerDebt').value='';
 }
 function delCustomer(i){
   const n = data.customers[i].name;
@@ -2265,6 +2628,51 @@ function renderReturns(){
 }
 
 /* ==================== 订单筛选 ==================== */
+/* ===== 通用客户关键字联想：录入框共用（输入任意关键字→客户全称） ===== */
+let CUST_SUGGEST = {};
+function custSuggestList(){
+  const set = new Set();
+  safeArr(data.customers).forEach(c=>{ if(c && c.name) set.add(c.name); });
+  return Array.from(set);
+}
+function onCustSuggestInput(inputId, boxId){
+  const inp = document.getElementById(inputId), box = document.getElementById(boxId);
+  if(!inp || !box) return;
+  const kw = safeStr(inp.value).trim().toLowerCase();
+  const all = custSuggestList();
+  let m = kw ? all.filter(n=>n.toLowerCase().includes(kw)) : all;
+  /* 叠加客户档案库的简称关键词命中（长词优先由列表顺序自然体现） */
+  if(kw && typeof profileData !== 'undefined' && profileData && profileData.customers){
+    Object.keys(profileData.customers).forEach(full=>{
+      const p = profileData.customers[full];
+      if(p && (p.keywords||[]).some(k=>safeStr(k).toLowerCase().includes(kw)) && m.indexOf(full) < 0) m.push(full);
+    });
+  }
+  CUST_SUGGEST[inputId] = {matches: m.slice(0,50), box: box, inp: inp};
+  if(!m.length){ box.innerHTML = '<div class="cs-empty">' + (kw ? '未找到匹配客户' : '暂无客户') + '</div>'; box.style.display = 'block'; return; }
+  box.innerHTML = CUST_SUGGEST[inputId].matches.map((n,i)=>`<div class="cs-item" data-idx="${i}" onmousedown="pickCustSuggest('${inputId}','${boxId}',${i})">${n}</div>`).join('');
+  box.style.display = 'block';
+}
+function hideCustSuggest(boxId){ const box = document.getElementById(boxId); if(box) box.style.display = 'none'; }
+function pickCustSuggest(inputId, boxId, i){
+  const cfg = CUST_SUGGEST[inputId];
+  if(!cfg || cfg.matches[i] === undefined) return;
+  cfg.inp.value = cfg.matches[i];
+  hideCustSuggest(boxId);
+  try{ cfg.inp.dispatchEvent(new Event('change', {bubbles:true})); }catch(e){ onOrderCustomerInput(); }
+}
+function onCustSuggestKey(e, inputId, boxId){
+  const box = document.getElementById(boxId);
+  if(!box || box.style.display === 'none') return;
+  const cfg = CUST_SUGGEST[inputId];
+  const items = Array.from(box.querySelectorAll('.cs-item'));
+  let idx = items.findIndex(x=>x.classList.contains('active'));
+  if(e.key === 'ArrowDown'){ e.preventDefault(); idx = Math.min(items.length-1, idx+1); items.forEach((x,i)=>x.classList.toggle('active', i===idx)); }
+  else if(e.key === 'ArrowUp'){ e.preventDefault(); idx = Math.max(0, idx-1); items.forEach((x,i)=>x.classList.toggle('active', i===idx)); }
+  else if(e.key === 'Enter'){ if(idx >= 0){ e.preventDefault(); pickCustSuggest(inputId, boxId, idx); } else if(cfg && cfg.matches.length === 1){ e.preventDefault(); pickCustSuggest(inputId, boxId, 0); } }
+  else if(e.key === 'Escape'){ hideCustSuggest(boxId); }
+}
+
 /* 按客户：输入关键字实时联想客户全称（仅订单明细筛选使用） */
 let filterCustMatches = [];
 function renderFilterCustomerSuggestions(){
@@ -3922,17 +4330,74 @@ function renderDashboard(){
     const rcp = Math.min(100, Math.round(tr/arc*100)) || 0;
 
     const kg = document.getElementById('kpiGrid');
-    if(kg) kg.innerHTML = `
-      <div class="kpi"><div class="label">总销售额</div><div class="value">${Math.round(ts*100)/100}<span class="unit">万元</span></div></div>
-      <div class="kpi"><div class="label">总回款额</div><div class="value">${Math.round(tr*100)/100}<span class="unit">万元</span></div></div>
-      <div class="kpi"><div class="label">树脂总销量</div><div class="value">${Math.round(trs*100)/100}<span class="unit">吨</span></div><div class="kpi-sub">铸铁 <b style="color:#b45309;">${Math.round(trsIron*100)/100}</b> 吨 · 铸钢 <b style="color:#2563eb;">${Math.round(trsSteel*100)/100}</b> 吨</div><div class="resin-split"><div class="resin-bar"><i style="width:${trs>0?Math.round(trsIron/trs*100):0}%;background:#b45309;"></i><i style="width:${trs>0?Math.round(trsSteel/trs*100):0}%;background:#2563eb;"></i></div><div class="resin-bar-label"><span style="color:#b45309;">铸铁 ${trs>0?Math.round(trsIron/trs*100):0}%</span><span style="color:#2563eb;">铸钢 ${trs>0?Math.round(trsSteel/trs*100):0}%</span></div></div></div>
-      <div class="kpi"><div class="label">总欠款</div><div class="value">${Math.round(td*100)/100}<span class="unit">万元</span></div></div>
-      <div class="kpi"><div class="label">年度完成率</div><div class="value">${rp}% / ${rcp}%</div></div>`;
+    if(kg) kg.innerHTML = '';
+    const hero = document.getElementById('bnHero');
+    const salesT = safeNum(data.settings.salesTarget) || 0;
+    const pctOf = (t,v)=> t>0 ? Math.min(100, Math.round(v/t*100)) : 0;
+    const rawOf = (t,v)=> t>0 ? Math.round(v/t*100) : 0;
+    const diffOf = (t,v)=> t>0 ? Math.round((t-v)*100)/100 : 0;
+    const chipOf = p=> p>=100 ? 'ok' : (p>=60 ? 'warn' : 'bad');
+    const tsPct = pctOf(salesT, ts), trsPct = pctOf(ar, trs), trPct = pctOf(arc, tr);
+    const collectRate = ts>0 ? Math.round(tr/ts*100) : 0;
+    const newDebt = Math.round((ts-tr)*100)/100;
+    const openDebt = Math.round((td-(ts-tr))*100)/100;
+    const ironPct = trs>0 ? Math.round(trsIron/trs*100) : 0;
+    let _curM = 12; try{ _curM = getYearMonthProgress(); }catch(e){ _curM = 12; }
+    const _curPre = WORKBENCH_YEAR + '-' + String(_curM).padStart(2,'0');
+    const _curSale = orders.filter(o=>(o.date||'').indexOf(_curPre)===0).reduce((a,b)=>a+safeNum(b.total),0) - returnDeduct({month:_curPre}).amt;
+    const _curRec = payments.filter(p=>(p.date||'').indexOf(_curPre)===0).reduce((a,b)=>a+safeNum(b.amount),0) - returnDeduct({month:_curPre}).amt;
+    const _avgSale = _curM>0 ? Math.round(ts/_curM*100)/100 : 0;
+    const _avgRec = _curM>0 ? Math.round(tr/_curM*100)/100 : 0;
+    const tsRaw = rawOf(salesT, ts), trsRaw = rawOf(ar, trs), trRaw = rawOf(arc, tr);
+    const cv = v=>'<span class="bn-cv" data-v="'+v+'">'+v+'</span>';
+    const gapTx = (t,v)=>{ const d = diffOf(t,v); return t>0 ? (d>0 ? '缺 <b>'+d+'</b>' : '超 <b>'+Math.abs(d)+'</b>') : '未设目标'; };
+    if(hero) hero.innerHTML = `
+      <div class="bn-kpi bn-hero-c" style="--acc:#d97706;--acc2:#fbbf24;">
+        <div class="bn-kpi-head"><span class="bn-ic"><i class="fas fa-flask"></i></span>树脂总销量</div>
+        <div class="bn-num">${cv(Math.round(trs*100)/100)}<span class="u">吨</span></div>
+        <div class="bn-track"><i style="--w:${trsPct}%;"></i></div>
+        <div class="bn-foot"><span>目标 <b>${ar}</b> 吨 · ${gapTx(ar,trs)} 吨</span><span class="bn-chip ${chipOf(trsRaw)}">完成 ${trsRaw}%</span></div>
+        <div class="bn-split">
+          <div class="s"><span><i class="bn-dot" style="background:#b45309;"></i>铸铁</span><b>${Math.round(trsIron*100)/100}<i>吨</i></b>占 ${ironPct}%</div>
+          <div class="s"><span><i class="bn-dot" style="background:#2563eb;"></i>铸钢</span><b>${Math.round(trsSteel*100)/100}<i>吨</i></b>占 ${trs>0?100-ironPct:0}%</div>
+        </div>
+      </div>
+      <div class="bn-kpi" style="--acc:#2563eb;--acc2:#7db4ff;">
+        <div class="bn-kpi-head"><span class="bn-ic"><i class="fas fa-file-invoice-dollar"></i></span>销售额</div>
+        <div class="bn-num">${cv(Math.round(ts*100)/100)}<span class="u">万元</span></div>
+        <div class="bn-track"><i style="--w:${tsPct}%;"></i></div>
+        <div class="bn-foot"><span>目标 <b>${salesT||'未设置'}</b> 万 · ${gapTx(salesT,ts)} 万</span><span class="bn-chip ${chipOf(tsRaw)}">完成 ${tsRaw}%</span></div>
+        <div class="bn-split">
+          <div class="s"><span>${_curM}月</span><b>${Math.round(_curSale*100)/100}<i>万元</i></b></div>
+          <div class="s"><span>月均</span><b>${_avgSale}<i>万元</i></b></div>
+        </div>
+      </div>
+      <div class="bn-kpi" style="--acc:#16a34a;--acc2:#6ee7a8;">
+        <div class="bn-kpi-head"><span class="bn-ic"><i class="fas fa-hand-holding-dollar"></i></span>回款额</div>
+        <div class="bn-num">${cv(Math.round(tr*100)/100)}<span class="u">万元</span></div>
+        <div class="bn-track"><i style="--w:${trPct}%;"></i></div>
+        <div class="bn-foot"><span>目标 <b>${arc}</b> · 回款率 <b>${collectRate}%</b></span><span class="bn-chip ${chipOf(trRaw)}">完成 ${trRaw}%</span></div>
+        <div class="bn-split">
+          <div class="s"><span>${_curM}月</span><b>${Math.round(_curRec*100)/100}<i>万元</i></b></div>
+          <div class="s"><span>月均</span><b>${_avgRec}<i>万元</i></b></div>
+        </div>
+      </div>
+      <div class="bn-kpi" style="--acc:#dc2626;--acc2:#fca5a5;">
+        <div class="bn-kpi-head"><span class="bn-ic"><i class="fas fa-triangle-exclamation"></i></span>客户总欠款</div>
+        <div class="bn-num">${cv(Math.round(td*100)/100)}<span class="u">万元</span></div>
+        <div class="bn-split">
+          <div class="s"><span>本年新增</span><b style="color:#dc2626;">${newDebt}<i>万元</i></b></div>
+          <div class="s"><span>期初结转</span><b>${openDebt}<i>万元</i></b></div>
+        </div>
+        <div class="bn-foot" style="margin-top:10px;"><span>占年度回款目标</span><span class="bn-chip bad">${arc>0?Math.round(td/arc*100):0}%</span></div>
+      </div>`;
+    if(typeof window.bnCount === 'function'){ try{ window.bnCount(); }catch(e){ console.error('数字动画', e); } }
     const rpe = document.getElementById('resinProgress'); if(rpe) rpe.style.width = rp + '%';
     const rpt = document.getElementById('resinProgressText'); if(rpt) rpt.textContent = `${trs} / ${ar} 吨（${rp}%）`;
     const rce = document.getElementById('receiptProgress'); if(rce) rce.style.width = rcp + '%';
     const rct = document.getElementById('receiptProgressText'); if(rct) rct.textContent = `${tr} / ${arc} 万元（${rcp}%）`;
 
+    if(typeof window.bnRenderMonth === 'function'){ try{ window.bnRenderMonth(); }catch(e){ console.error('月度进度渲染', e); } }
     renderAttendanceKPICards();
     renderExpenseKPICards();
 
@@ -4188,10 +4653,11 @@ document.querySelectorAll('.sub-tabs button[data-sub]').forEach(btn=>{
 
 /* ==================== 导出 CSV ==================== */
 function exportData(){
-  const rows = [['类型','订单号','日期','客户','销售员','当前小组','产品','型号','数量','单价','金额(万元)','备注']];
-  safeArr(data.orders).forEach(o=>{ const rs = getOrderSalesman(o); rows.push(['订单',o.orderNo||'',o.date,o.customer,rs,getCurrentGroup(rs),o.product,o.model,o.qty,o.price,o.total,'']); });
-  safeArr(data.payments).forEach(p=>rows.push(['回款','',p.date,p.customer,p.salesman,getCurrentGroup(p.salesman),'','','','',p.amount,p.method]));
-  safeArr(data.returns).forEach(r=>rows.push(['退换货','',r.date,r.customer,r.salesman,getCurrentGroup(r.salesman),r.product,r.model,r.qty,'',r.amount,r.reason]));
+  const custShort = nm => { const c = safeArr(data.customers).find(x=>x && x.name===nm); return c ? (c.shortName||'') : ''; };
+  const rows = [['类型','订单号','日期','客户','客户简称','销售员','当前小组','产品','型号','数量','单价','金额(万元)','备注']];
+  safeArr(data.orders).forEach(o=>{ const rs = getOrderSalesman(o); rows.push(['订单',o.orderNo||'',o.date,o.customer,custShort(o.customer),rs,getCurrentGroup(rs),o.product,o.model,o.qty,o.price,o.total,'']); });
+  safeArr(data.payments).forEach(p=>rows.push(['回款','',p.date,p.customer,custShort(p.customer),p.salesman,getCurrentGroup(p.salesman),'','','','',p.amount,p.method]));
+  safeArr(data.returns).forEach(r=>rows.push(['退换货','',r.date,r.customer,custShort(r.customer),r.salesman,getCurrentGroup(r.salesman),r.product,r.model,r.qty,'',r.amount,r.reason]));
   const csv = '\uFEFF' + rows.map(r=>r.join(',')).join('\n');
   const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = '邦尼树脂销售数据_' + WORKBENCH_YEAR + '.csv'; a.click();
@@ -5951,6 +6417,381 @@ window.__bnVerify = {
   pool: function(){ try { return computeBonusPool.apply(null, arguments); } catch(e){ return {error:String(e)}; } },
   alloc: function(){ try { return computePerfAllocation.apply(null, arguments); } catch(e){ return {error:String(e)}; } }
 };
+</script>
+<script>
+/* ===================== V3：侧栏折叠 / 全局检索 / 表格动效 ===================== */
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var APP = $('appContainer');
+
+  /* 1) 容器显示：原登录逻辑写 display:block，这里统一改 flex 布局 */
+  function bnFixApp(){ if(APP && APP.style.display === 'block') APP.style.display = 'flex'; }
+  if(APP){
+    new MutationObserver(bnFixApp).observe(APP,{attributes:true,attributeFilter:['style']});
+    bnFixApp();
+  }
+
+  /* 2) 侧栏展开 / 收起（记忆上次状态） */
+  var OPEN_KEY = 'bn_side_open';
+  try{ if(localStorage.getItem(OPEN_KEY)==='1' && APP) APP.classList.add('side-open'); }catch(e){}
+  var tog = $('sideToggle');
+  if(tog) tog.addEventListener('click', function(){
+    if(!APP) return;
+    APP.classList.toggle('side-open');
+    try{ localStorage.setItem(OPEN_KEY, APP.classList.contains('side-open')?'1':'0'); }catch(e){}
+    setTimeout(function(){ try{ applyFreezeCols(); }catch(e){} }, 280);
+  });
+
+  /* 3) 顶栏标题跟随页签 */
+  var LABELS = {tab1:'基础数据',tab2:'业务录入',tab3:'数据清洗',tab4:'可视化看板',tab5:'出勤费用',tab6:'绩效分配',tab7:'欠款预警',tab8:'报告中心'};
+  function bnCrumb(id){
+    var t = $('pageTitle'); if(!t) return;
+    var yr=''; try{ yr = storageAdapter.getYear(); }catch(e){}
+    t.innerHTML = (LABELS[id]||'可视化看板') + (yr ? ' <em>· ' + yr + ' 年度</em>' : '');
+  }
+  var _switchTab = window.switchTab;
+  if(typeof _switchTab === 'function'){
+    window.switchTab = function(id){ _switchTab.apply(this, arguments); bnCrumb(id); };
+  }
+  document.querySelectorAll('.tabs button[data-tab]').forEach(function(b){
+    b.addEventListener('click', function(){ bnCrumb(b.dataset.tab); });
+  });
+  var _uyl = window.updateYearLabels;
+  if(typeof _uyl === 'function'){
+    window.updateYearLabels = function(){
+      _uyl.apply(this, arguments);
+      var act = document.querySelector('.tabs button[data-tab].active');
+      bnCrumb(act ? act.dataset.tab : 'tab4');
+    };
+  }
+  bnCrumb('tab4');
+
+  /* 4) 全局检索：客户 / 订单 / 回款 / 销售员 / 产品 */
+  var box = $('gsearchBox'), inp = $('globalSearch'), panel = $('gsPanel');
+  var gsRows = [], gsIdx = -1;
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+  function has(s,q){ return String(s==null?'':s).toLowerCase().indexOf(q) >= 0; }
+  function closeGs(){ if(panel){ panel.classList.remove('on'); panel.innerHTML=''; } gsIdx=-1; }
+
+  function buildResults(q){
+    var key = q.trim().toLowerCase(); if(!key) return [];
+    var out = [];
+    safeArr(data.customers).forEach(function(c){
+      if(has(c.name,key) || has(c.shortName,key)){
+        var debt = 0; try{ debt = getCustomerDebtWan(c.name); }catch(e){ debt = 0; }
+        out.push({g:'客户', ic:'客', k:'cust', t:c.name,
+          m:(c.shortName ? c.shortName+' · ' : '') + (c.salesman||'未分配') + ' · 在账 ' + (Math.round(safeNum(debt)*10)/10) + ' 万'});
+      }
+    });
+    var orderCount = 0, seen = {};
+    safeArr(data.orders).slice().reverse().forEach(function(o){
+      if(orderCount >= 6) return;
+      if(has(o.customer,key) || has(o.product,key) || has(o.model,key) || has(o.orderNo,key)){
+        var id = (o.orderNo||'') + '|' + (o.date||'') + '|' + (o.model||'');
+        if(seen[id]) return; seen[id] = 1; orderCount++;
+        out.push({g:'订单', ic:'单', k:'order',
+          t:(o.customer||'') + ' · ' + (o.product||'') + ' ' + (o.model||''),
+          m:(o.date||'') + ' · ' + safeNum(o.qty) + ' 吨 · ' + safeNum(o.total) + ' 万元', o:o});
+      }
+    });
+    var pc = 0;
+    safeArr(data.payments).slice().reverse().forEach(function(p){
+      if(pc >= 4) return;
+      if(has(p.customer,key) || has(p.date,key)){
+        pc++;
+        out.push({g:'回款', ic:'款', k:'pay', t:p.customer||'',
+          m:(p.date||'') + ' · ' + safeNum(p.amount) + ' 万元' + (p.method ? ' · ' + p.method : ''), p:p});
+      }
+    });
+    safeArr(data.salesmen).forEach(function(s){
+      if(has(s.name,key)){
+        out.push({g:'销售员', ic:'员', k:'sm', t:s.name,
+          m:(s.group||'未分组') + ' · 名下客户 ' + safeArr(data.customers).filter(function(c){ return c.salesman === s.name; }).length + ' 家'});
+      }
+    });
+    safeArr(data.products).forEach(function(pd){
+      if(has(pd.name,key) || has(pd.model,key)){
+        out.push({g:'产品', ic:'品', k:'prod', t:(pd.name||'') + ' ' + (pd.model||''), m:'产品型号'});
+      }
+    });
+    return out.slice(0,18);
+  }
+
+  function renderPanel(list){
+    gsRows = list; gsIdx = -1;
+    if(!panel) return;
+    if(!list.length){ panel.innerHTML = '<div class="gs-empty">没有匹配的记录</div>'; panel.classList.add('on'); return; }
+    var h = '', last = '';
+    list.forEach(function(x,i){
+      if(x.g !== last){ h += '<div class="gs-group">' + x.g + '</div>'; last = x.g; }
+      h += '<div class="gs-item" data-i="' + i + '"><span class="gi">' + x.ic + '</span><div class="gt2"><b>' +
+           esc(x.t) + '</b><span>' + esc(x.m) + '</span></div></div>';
+    });
+    panel.innerHTML = h;
+    panel.classList.add('on');
+    panel.querySelectorAll('.gs-item').forEach(function(el){
+      el.addEventListener('mousedown', function(ev){ ev.preventDefault(); pick(parseInt(el.dataset.i,10)); });
+    });
+  }
+
+  function goOrders(opt){
+    opt = opt || {};
+    try{ switchTab('tab2'); }catch(e){}
+    var sb = document.querySelector('#tab2 .sub-tabs button[data-sub="order"]'); if(sb) sb.click();
+    var fs = $('filterSalesman'), fc = $('filterCustomer'), fm = $('filterMonth');
+    if(fs) fs.value = opt.salesman || '';
+    if(fc) fc.value = opt.customer || '';
+    if(fm) fm.value = opt.month || '';
+    try{ applyOrderFilter(); }catch(e){ console.error('检索跳转-订单', e); }
+  }
+  function goPay(cust){
+    try{ switchTab('tab2'); }catch(e){}
+    var sb = document.querySelector('#tab2 .sub-tabs button[data-sub="payment"]'); if(sb) sb.click();
+    var f = $('payFilterCustomer'); if(f) f.value = cust || '';
+    try{ applyPayFilter(); }catch(e){ console.error('检索跳转-回款', e); }
+  }
+  function flashRow(tbodyId, needle){
+    setTimeout(function(){
+      var tb = $(tbodyId); if(!tb) return;
+      var rows = Array.prototype.slice.call(tb.rows);
+      var r = needle ? rows.filter(function(x){ return x.textContent.indexOf(needle) >= 0; })[0] : null;
+      r = r || rows[0]; if(!r) return;
+      r.classList.add('gs-flash');
+      try{ r.scrollIntoView({block:'center', behavior:'smooth'}); }catch(e){}
+      setTimeout(function(){ r.classList.remove('gs-flash'); }, 2400);
+    }, 320);
+  }
+  function pick(i){
+    var x = gsRows[i]; if(!x) return;
+    closeGs(); if(inp) inp.value = '';
+    if(x.k === 'cust'){ goOrders({customer:x.t}); flashRow('orderBody', x.t); }
+    else if(x.k === 'order'){ var o = x.o || {}; goOrders({customer:o.customer, month:(o.date||'').slice(5,7)}); flashRow('orderBody', o.model || String(safeNum(o.total))); }
+    else if(x.k === 'pay'){ goPay(x.t); flashRow('paymentBody', ''); }
+    else if(x.k === 'sm'){ goOrders({salesman:x.t}); flashRow('orderBody', x.t); }
+    else if(x.k === 'prod'){ goOrders({}); flashRow('orderBody', x.t.split(' ').pop()); }
+  }
+
+  if(inp){
+    inp.addEventListener('input', function(){
+      if(!inp.value.trim()){ closeGs(); return; }
+      renderPanel(buildResults(inp.value));
+    });
+    inp.addEventListener('keydown', function(e){
+      if(e.key === 'Escape'){ closeGs(); inp.blur(); return; }
+      if(!panel || !panel.classList.contains('on')) return;
+      if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+        e.preventDefault();
+        var n = gsRows.length; if(!n) return;
+        gsIdx = (e.key === 'ArrowDown') ? (gsIdx + 1) % n : (gsIdx - 1 + n) % n;
+        panel.querySelectorAll('.gs-item').forEach(function(el,k){ el.classList.toggle('act', k === gsIdx); });
+        var act = panel.querySelector('.gs-item.act'); if(act) act.scrollIntoView({block:'nearest'});
+      }else if(e.key === 'Enter'){
+        e.preventDefault(); pick(gsIdx < 0 ? 0 : gsIdx);
+      }
+    });
+    inp.addEventListener('blur', function(){ setTimeout(closeGs, 160); });
+  }
+  document.addEventListener('keydown', function(e){
+    if((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')){
+      e.preventDefault(); if(inp){ inp.focus(); inp.select(); }
+    }
+  });
+  document.addEventListener('click', function(e){ if(box && !box.contains(e.target)) closeGs(); });
+
+  /* 5) 表格行入场动画：遍历全站 tbody，新增行自动补动画 */
+  function bnRows(){
+    document.querySelectorAll('tbody').forEach(function(tb){
+      if(tb.__bnA) return; tb.__bnA = 1;
+      var apply = function(){
+        var rs = tb.rows;
+        for(var i = 0; i < rs.length; i++){
+          rs[i].style.animationDelay = (i < 16 ? i * 22 : 340) + 'ms';
+        }
+      };
+      apply();
+      new MutationObserver(apply).observe(tb, {childList:true});
+    });
+  }
+  var bnT = null;
+  function bnSoon(){ clearTimeout(bnT); bnT = setTimeout(bnRows, 90); }
+  document.querySelectorAll('.panel').forEach(function(p){
+    new MutationObserver(bnSoon).observe(p, {childList:true, subtree:true});
+  });
+  bnRows();
+  setTimeout(bnRows, 800);
+})();
+</script>
+<script>
+/* ===================== V4：看板主指标 + 月度进度（只读聚合，不写数据） ===================== */
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var MON = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+  function n2(v){ return Math.round((safeNum(v)) * 100) / 100; }
+  function chipCls(r){ return r >= 100 ? 'ok' : (r >= 60 ? 'warn' : 'bad'); }
+  function chipColor(r){ return r >= 100 ? '#15803d' : (r >= 60 ? '#b45309' : '#dc2626'); }
+  function chipBg(r){ return r >= 100 ? '#ecfdf5' : (r >= 60 ? '#fffbeb' : '#fef2f2'); }
+
+  window.bnJumpMonth = function(m){
+    try{ switchTab('tab2'); }catch(e){}
+    var sb = document.querySelector('#tab2 .sub-tabs button[data-sub="order"]'); if(sb) sb.click();
+    var fm = $('filterMonth'); if(fm) fm.value = String(m).padStart(2,'0');
+    try{ applyOrderFilter(); }catch(e){ console.error('月度跳转', e); }
+  };
+
+  window.bnRenderMonth = function(){
+    var box = $('bnMonthPanel'); if(!box) return;
+    var head = $('bnMonthHead');
+    var yp = WORKBENCH_YEAR + '-';
+    var orders = safeArr(data.orders), pays = safeArr(data.payments);
+    var plans = (data.settings && data.settings.monthlyPlans) || {};
+    var latest = 0; try{ latest = getYearMonthProgress(); }catch(e){ latest = 12; }
+    var rows = [], sumResin = 0, sumRec = 0, sumSale = 0;
+    for(var m = 1; m <= 12; m++){
+      var pre = yp + String(m).padStart(2,'0');
+      var rt; try{ rt = returnDeduct({month:pre}) || {amt:0,qty:0}; }catch(e){ rt = {amt:0,qty:0}; }
+      var resin = orders.filter(function(o){ return (o.date||'').indexOf(pre) === 0 && o.product === '邦尼树脂'; })
+                        .reduce(function(a,b){ return a + safeNum(b.qty); }, 0) - safeNum(rt.qty);
+      var sale  = orders.filter(function(o){ return (o.date||'').indexOf(pre) === 0; })
+                        .reduce(function(a,b){ return a + safeNum(b.total); }, 0) - safeNum(rt.amt);
+      var rec   = pays.filter(function(x){ return (x.date||'').indexOf(pre) === 0; })
+                      .reduce(function(a,b){ return a + safeNum(b.amount); }, 0) - safeNum(rt.amt);
+      var pl = plans[m] || plans[String(m)] || {};
+      rows.push({m:m, resin:resin, sale:sale, rec:rec, rPlan:safeNum(pl.sales), cPlan:safeNum(pl.receipt), future:m>latest});
+      sumResin += resin; sumRec += rec; sumSale += sale;
+    }
+    var maxR = Math.max.apply(null, rows.map(function(r){ return Math.max(r.resin, 0); })) || 1;
+    var maxC = Math.max.apply(null, rows.map(function(r){ return Math.max(r.rec, 0); })) || 1;
+    var H = 92;
+
+    box.innerHTML = rows.map(function(r){
+      var hr = Math.max(0, Math.min(H, Math.round(r.resin / maxR * H)));
+      var hc = Math.max(0, Math.min(H, Math.round(r.rec / maxC * H)));
+      var rRate = r.rPlan > 0 ? Math.round(r.resin / r.rPlan * 100) : null;
+      var cRate = r.cPlan > 0 ? Math.round(r.rec / r.cPlan * 100) : null;
+      var chips = '';
+      if(rRate !== null) chips += '<span class="bn-mrate" style="background:' + chipBg(rRate) + ';color:' + chipColor(rRate) + ';">树脂 ' + rRate + '%</span>';
+      if(cRate !== null) chips += '<span class="bn-mrate" style="background:' + chipBg(cRate) + ';color:' + chipColor(cRate) + ';">回款 ' + cRate + '%</span>';
+      return '<div class="bn-mcol' + (r.m === latest ? ' now' : '') + '"' + (r.future ? '' : ' onclick="bnJumpMonth(' + r.m + ')"') +
+        ' data-m="' + r.m + '" data-tip="' + encodeURIComponent(tipHtml(r, rRate, cRate)) + '"' +
+        (r.future ? ' style="opacity:.45;"' : '') + '>' +
+        '<div class="bn-mbars">' +
+          '<div class="bn-mbar" style="--h:' + Math.max(2, hr) + 'px;background:' + (r.future ? '#e2e8f0' : 'linear-gradient(180deg,#fbbf24,#f59e0b)') + ';"></div>' +
+          '<div class="bn-mbar" style="--h:' + (r.rec > 0 ? Math.max(2, hc) : 0) + 'px;background:' + (r.future ? '#e2e8f0' : 'linear-gradient(180deg,#60a5fa,#2563eb)') + ';"></div>' +
+        '</div>' +
+        '<div class="bn-mlab">' + MON[r.m-1] + '</div>' +
+        '<div class="bn-mnum" style="color:#b45309;">' + n2(r.resin) + '吨</div>' +
+        '<div class="bn-mnum" style="color:#2563eb;">' + n2(r.rec) + '万</div>' +
+        chips +
+      '</div>';
+    }).join('');
+
+    bindTip(box);
+
+    var pace = Math.round(latest / 12 * 100);
+    var ar = safeNum(data.settings.annualResin) || 0;
+    var arc = safeNum(data.settings.annualReceipt) || 0;
+    var asT = safeNum(data.settings.salesTarget) || 0;
+    var rPct = ar > 0 ? Math.round(sumResin / ar * 100) : 0;
+    var cPct = arc > 0 ? Math.round(sumRec / arc * 100) : 0;
+    var sPct = asT > 0 ? Math.round(sumSale / asT * 100) : 0;
+    var lagR = pace - rPct, lagC = pace - cPct, lagS = pace - sPct;
+
+    if(head){
+      head.innerHTML =
+        '<span>已录至 <b>' + latest + ' 月</b> · 时间进度 <b>' + pace + '%</b></span><i class="sep"></i>' +
+        '<span>树脂 <b>' + n2(sumResin) + '</b> / ' + ar + ' 吨 ' +
+          '<span class="bn-chip ' + chipCls(rPct) + '">' + (lagR > 0 ? '落后 ' + lagR : '领先 ' + (-lagR)) + 'pp</span></span><i class="sep"></i>' +
+        '<span>销售 <b>' + n2(sumSale) + '</b> / ' + asT + ' 万 ' +
+          '<span class="bn-chip ' + chipCls(sPct) + '">' + (lagS > 0 ? '落后 ' + lagS : '领先 ' + (-lagS)) + 'pp</span></span><i class="sep"></i>' +
+        '<span>回款 <b>' + n2(sumRec) + '</b> / ' + arc + ' 万 ' +
+          '<span class="bn-chip ' + chipCls(cPct) + '">' + (lagC > 0 ? '落后 ' + lagC : '领先 ' + (-lagC)) + 'pp</span></span>';
+    }
+
+    var gEl = $('bnGauge');
+    if(gEl){
+      var R = 56, L = Math.PI * R, pct = Math.max(0, Math.min(100, rPct));
+      var off = L - L * pct / 100;
+      var c1 = rPct >= 100 ? '#6ee7a8' : (rPct >= 60 ? '#7db4ff' : '#fcd34d');
+      var c2 = rPct >= 100 ? '#16a34a' : (rPct >= 60 ? '#2563eb' : '#f59e0b');
+      gEl.innerHTML =
+        '<div class="bn-gauge-wrap"><svg viewBox="0 0 160 96" preserveAspectRatio="xMidYMax meet">' +
+        '<defs><linearGradient id="bnGG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>' +
+        '<path d="M24 84 A56 56 0 0 1 136 84" fill="none" stroke="#e6edf6" stroke-width="13" stroke-linecap="round"/>' +
+        '<path d="M24 84 A56 56 0 0 1 136 84" fill="none" stroke="url(#bnGG)" stroke-width="13" stroke-linecap="round" ' +
+          'stroke-dasharray="' + L.toFixed(1) + '" stroke-dashoffset="' + off.toFixed(1) + '"/>' +
+        '</svg><div class="bn-gauge-tx"><b>' + rPct + '%</b><span>树脂年度达成</span></div></div>' +
+        '<div class="bn-gauge-note">目标 ' + ar + ' 吨 · ' + (rPct >= 100 ? '已达成' : '还差 ' + n2(Math.max(0, ar - sumResin)) + ' 吨') + '</div>';
+    }
+    var pEl = $('bnPaces');
+    if(pEl){
+      pEl.innerHTML =
+        paceRow('树脂销量', rPct, pace, '#f59e0b') +
+        paceRow('销售额', sPct, pace, '#2563eb') +
+        paceRow('回款额', cPct, pace, '#16a34a');
+    }
+  };
+
+  function paceRow(label, rate, pace, color){
+    var col = rate >= 100 ? '#16a34a' : color;
+    return '<div class="bn-pace-row"><div class="bn-pace-top"><span>' + label + '</span>' +
+      '<span>实际 <b>' + rate + '%</b> / 应 <b>' + pace + '%</b></span></div>' +
+      '<div class="bn-pace-bar" style="--c:' + col + '"><i style="--w:' + Math.min(100, rate) + '%"></i>' +
+      '<em style="left:' + Math.min(100, pace) + '%;"></em></div></div>';
+  }
+
+  function tipHtml(r, rRate, cRate){
+    var h = '<b>' + MON[r.m-1] + '</b>' +
+      '<br>树脂 <b>' + n2(r.resin) + ' 吨</b>' + (r.rPlan > 0 ? '（计划 ' + n2(r.rPlan) + '）' : '') +
+      '<br>回款 <span class="t2">' + n2(r.rec) + ' 万</span>' + (r.cPlan > 0 ? '（计划 ' + n2(r.cPlan) + '）' : '') +
+      '<br>销售额 ' + n2(r.sale) + ' 万';
+    if(rRate !== null || cRate !== null) {
+      h += '<br>完成率 ' + (rRate !== null ? '树脂 ' + rRate + '%' : '') + (rRate !== null && cRate !== null ? ' · ' : '') + (cRate !== null ? '回款 ' + cRate + '%' : '');
+    }
+    if(!r.future) h += '<br><span style="color:#93c5fd;">点击下钻该月订单</span>';
+    return h;
+  }
+
+  var tipEl = null;
+  function bindTip(box){
+    if(!box || box.__bnTipBound) return; box.__bnTipBound = 1;
+    if(!tipEl){ tipEl = document.createElement('div'); tipEl.className = 'bn-tip'; document.body.appendChild(tipEl); }
+    box.addEventListener('mouseover', function(e){
+      var c = e.target.closest ? e.target.closest('.bn-mcol') : null;
+      if(!c) return;
+      var raw = c.getAttribute('data-tip'); if(!raw) return;
+      tipEl.innerHTML = decodeURIComponent(raw);
+      tipEl.classList.add('on');
+    });
+    box.addEventListener('mousemove', function(e){
+      if(!tipEl.classList.contains('on')) return;
+      var x = e.clientX + 14, y = e.clientY + 16;
+      var w = tipEl.offsetWidth, h = tipEl.offsetHeight;
+      if(x + w > window.innerWidth - 8) x = e.clientX - w - 14;
+      if(y + h > window.innerHeight - 8) y = e.clientY - h - 16;
+      tipEl.style.left = x + 'px'; tipEl.style.top = y + 'px';
+    });
+    box.addEventListener('mouseleave', function(){ if(tipEl) tipEl.classList.remove('on'); });
+  }
+
+  /* 数字滚动：KPI 大数字 0 → 目标值 */
+  window.bnCount = function(){
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    Array.prototype.forEach.call(document.querySelectorAll('.bn-num .bn-cv'), function(el){
+      var target = parseFloat(el.getAttribute('data-v')) || 0;
+      var dec = (String(target).split('.')[1] || '').length;
+      if(reduce || !window.requestAnimationFrame){ el.textContent = target.toFixed(dec); return; }
+      var t0 = null, dur = 780;
+      function step(ts){
+        if(t0 === null) t0 = ts;
+        var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        var v = target * e;
+        el.textContent = dec ? (Math.round(v * 100) / 100).toFixed(dec) : Math.round(v);
+        if(k < 1) requestAnimationFrame(step); else el.textContent = target.toFixed(dec);
+      }
+      requestAnimationFrame(step);
+    });
+  };
+})();
 </script>
 </body>
 </html>
